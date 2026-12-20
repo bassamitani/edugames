@@ -1,338 +1,324 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>Math Arena Classroom Edition</title>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
- <!-- KaTeX Auto-Render Extension with Custom Delimiter Config -->
-        <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
-                onload="renderMathInElement(document.body, {
-                        delimiters: [
-                                {left: '$$', right: '$$', display: true},
-                                {left: '$', right: '$', display: false},
-                                {left: '\\(', right: '\\)', display: false},
-                                {left: '\\[', right: '\\]', display: true}
-                        ],
-                        throwOnError: false
-                });">
-                </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Arena Classroom Edition</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+ onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true},{left: '$', right: '$', display: false},{left: '\\(', right: '\\)', display: false},{left: '\\[', right: '\\]', display: true}], throwOnError: false});"></script>
 <style>
 :root {
---bg-dark: #0f172a;
---panel-bg: #1e293b;
---border-color: #cbd5e1;
---blue-team: #3b82f6;
---red-team: #ef4444;
---text-main: #f8fafc;
+ --bg-dark: #0f172a;
+ --panel-bg: #1e293b;
+ --border-color: #cbd5e1;
+ --blue-team: #3b82f6;
+ --red-team: #ef4444;
+ --text-main: #f8fafc;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-body { background-color: #f1f5f9; color: #334155; overflow: hidden; min-height: 100vh; display: flex; flex-direction: column; }
-.screen { display: none; width: 100%; }
-.screen.active { display: flex; }
+html, body { height: 100%; }
+body { background-color: #f1f5f9; color: #334155; overflow: hidden; height: 100vh; height: 100dvh; }
 .hidden { display: none !important; }
-h1, h2, h3 { text-align: center; margin-bottom: 20px; color: #fff; }
+h1, h2, h3 { text-align: center; color: #fff; }
 .btn { padding: 12px 24px; font-size: 16px; font-weight: bold; border: none; border-radius: 6px; cursor: pointer; transition: all 0.2s ease; color: white; }
+.btn:hover { filter: brightness(1.1); }
 .btn-blue { background-color: var(--blue-team); }
 .btn-slate { background-color: #475569; }
+.btn-small { padding: 7px 12px; font-size: 13px; }
+
+/* ---------- SCREENS ---------- */
+.screen { display: none; width: 100vw; height: 100vh; height: 100dvh; }
+.screen.active { display: flex; }
+.menu-like { flex-direction: column; background-color: var(--bg-dark); overflow-y: auto; padding: 20px; }
+.menu-like > .center-block { margin: auto; width: 100%; display: flex; flex-direction: column; align-items: center; }
+
 .team-input-box { width: 100%; padding: 10px; margin-top: 5px; background: #2d3748; border: 1px solid #4a5568; border-radius: 4px; color: #fff; font-size: 15px; }
-.answer-preview-screen { width: 100%; height: 44px; background-color: #fff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; font-size: 22px; font-weight: bold; text-align: center; line-height: 44px; margin-bottom: 12px; }
-.arena-wrapper { position: relative !important; width: 100% !important; flex: 1 !important; min-height: 380px !important; overflow: hidden !important; background: #ffffff !important; border: 1px solid #cbd5e1; border-radius: 12px; margin-bottom: 10px !important; display: flex !important; align-items: center !important; justify-content: center !important; }
-#arena-video { width: 100% !important; height: 100% !important; object-fit: contain !important; background: #ffffff !important; transform-origin: center center; display: block !important; position: relative; z-index: 1; }
-#center-line-marker { position: absolute !important; top: 0 !important; left: 50% !important; transform: translateX(-50%) !important; width: 0px !important; height: 100% !important; border-left: 2px dashed #475569 !important; z-index: 5 !important; pointer-events: none !important; display: block; }
-.timer-track-wrapper { width: 100%; height: 5px; background-color: #cbd5e1; border-radius: 3px; overflow: hidden; margin-top: 12px; }
+.field-label { font-size: 14px; font-weight: bold; color: #94a3b8; display: block; }
+.card { background-color: var(--panel-bg); border: 1px solid #334155; padding: 25px; border-radius: 12px; width: 100%; max-width: 600px; }
+.settings-row { display: flex; gap: 15px; margin-bottom: 18px; flex-wrap: wrap; }
+.settings-row > div { flex: 1; min-width: 180px; }
+
+/* ---------- FILTER MODAL ---------- */
+#q-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 99999; align-items: center; justify-content: center; padding: 12px; }
+#q-modal .modal-box { background-color: var(--panel-bg); border: 1px solid #334155; padding: 22px; border-radius: 12px; width: 100%; max-width: 720px; max-height: 94dvh; overflow-y: auto; color: #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+.filter-tools { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
+.filter-cols { display: flex; gap: 22px; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-cols > div { flex: 1; min-width: 170px; }
+.filter-cols h4 { color: #94a3b8; font-size: 13px; margin-bottom: 10px; text-transform: uppercase; font-weight: 800; }
+.filter-list { display: flex; flex-direction: column; gap: 9px; }
+.filter-list label { cursor: pointer; display: flex; gap: 8px; align-items: center; font-size: 14px; }
+
+/* ---------- GAME SCREEN ---------- */
+#game-screen { position: relative; padding: 1.2vh 1vw; gap: 1vw; align-items: stretch; overflow: hidden; background: #f1f5f9; }
+.side-panel, .center-panel { background: #fff; border-radius: 16px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; overflow: hidden; min-width: 0; min-height: 0; padding: 1.4vh 1vw; gap: 1vh; }
+.side-panel { flex: 1; }
+.center-panel { flex: 1.2; position: relative; }
+
+.team-head { color: #fff; padding: 0.8vh 12px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; }
+.team-head.p1 { background: var(--blue-team); }
+.team-head.p2 { background: var(--red-team); }
+.team-name { font-weight: bold; font-size: clamp(15px, 2.6vh, 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.team-points { font-weight: 800; font-size: clamp(13px, 2.3vh, 21px); background: rgba(255,255,255,0.22); border-radius: 20px; padding: 1px 14px; margin-top: 3px; transition: transform 0.2s; }
+.team-points.bump { transform: scale(1.25); }
+
+.formula-box { flex: 0 0 auto; height: clamp(56px, 15vh, 140px); background: #f8fafc; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: clamp(17px, 4.2vh, 36px); font-weight: bold; border: 1px solid #e2e8f0; padding: 6px; overflow: hidden; transition: all 0.2s ease; }
+#p1-formula-box { color: var(--blue-team); }
+#p2-formula-box { color: var(--red-team); }
+.formula-box.flash { background: #d1fae5; border-color: #10b981; transform: scale(1.03); }
+
+.answer-preview-screen { flex: 0 0 auto; height: clamp(30px, 6.5vh, 54px); width: 100%; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: clamp(16px, 3.6vh, 30px); font-weight: bold; color: #1e293b; }
+.answer-preview-screen.ans-win { background: #d1fae5; border-color: #10b981; color: #065f46; }
+.answer-preview-screen.ans-slow { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+
+.keypad { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(5, 1fr); gap: 0.9vh; }
+.key-btn { min-height: 0; background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; font-size: clamp(14px, 3.3vh, 28px); font-weight: bold; border-radius: 8px; cursor: pointer; touch-action: manipulation; }
+.key-btn:active { transform: scale(0.96); }
+.key-btn.alt { background: #e2e8f0; }
+.key-btn.clear { background: #ef4444; color: #fff; border: none; }
+.key-btn.submit { grid-column: 2 / 4; color: #fff; border: none; }
+#p1-text-area .submit { background: var(--blue-team); }
+#p2-text-area .submit { background: var(--red-team); }
+
+.mcq-container { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(4, 1fr); gap: 1vh; }
+.mcq-choice-btn { min-height: 0; width: 100%; background: #f8fafc; color: #1e293b; border: 2px solid #cbd5e1; font-size: clamp(15px, 3.4vh, 28px); font-weight: bold; border-radius: 12px; cursor: pointer; overflow: hidden; transition: all 0.15s; touch-action: manipulation; }
+.mcq-choice-btn:hover { border-color: #94a3b8; }
+.mcq-choice-btn.ans-win { background: #10b981; border-color: #059669; color: #fff; transform: scale(1.02); }
+.mcq-choice-btn.ans-slow { background: #fef3c7; border-color: #f59e0b; transform: scale(1.02); }
+
+.center-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 6px 6px; border-bottom: 1px solid #f1f5f9; flex: 0 0 auto; gap: 6px; }
+.center-head .side-label { font-size: clamp(11px, 1.8vh, 15px); font-weight: bold; color: #94a3b8; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.center-head .side-label.right { text-align: right; }
+.clock { display: flex; align-items: center; gap: 6px; color: #0284c7; font-size: clamp(16px, 3.2vh, 28px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.clock.low { color: #dc2626; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: 0.55; } }
+.fs-btn { background: #e2e8f0; border: none; border-radius: 6px; padding: 3px 8px; font-size: 14px; cursor: pointer; color: #334155; }
+
+.arena-wrapper { position: relative; width: 100%; flex: 1; min-height: 0; overflow: hidden; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+#arena-video { width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; position: relative; z-index: 1; transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+#center-line-marker { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 0; height: 100%; border-left: 2px dashed #475569; z-index: 5; pointer-events: none; }
+#round-overlay { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 20; background: rgba(15,23,42,0.88); color: #fff; border-radius: 12px; padding: 10px 16px; text-align: center; width: max-content; max-width: 92%; }
+#round-overlay .ov-title { font-size: clamp(15px, 2.8vh, 24px); font-weight: 800; color: #f59e0b; }
+#round-overlay .ov-sub { font-size: clamp(12px, 2vh, 16px); margin: 4px 0 8px; color: #cbd5e1; }
+
+.timer-track-wrapper { width: 100%; height: 5px; background-color: #cbd5e1; border-radius: 3px; overflow: hidden; flex: 0 0 auto; }
 #global-timer { width: 0%; height: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444); }
-.floating-score-pop { position: absolute; top: 50%; transform: translateY(-50%); font-size: 55px; font-weight: 900; z-index: 1000; pointer-events: none; animation: scoreFadeUp 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; text-shadow: 0 4px 10px rgba(0,0,0,0.4), 0 0 15px currentColor; white-space: nowrap; }
-.pop-p1 { left: 15%; color: var(--blue-team); }
-.pop-p2 { right: 15%; color: var(--red-team); }
+
+.floating-score-pop { position: absolute; top: 45%; transform: translateY(-50%); font-size: clamp(30px, 7vh, 55px); font-weight: 900; z-index: 1000; pointer-events: none; animation: scoreFadeUp 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; text-shadow: 0 4px 10px rgba(0,0,0,0.4), 0 0 15px currentColor; white-space: nowrap; }
+.floating-score-pop.low { top: 65%; animation-duration: 2.2s; }
+.pop-p1 { left: 12%; color: var(--blue-team); }
+.pop-p2 { right: 12%; color: var(--red-team); }
 @keyframes scoreFadeUp { 0% { opacity: 0; transform: translateY(-20%) scale(0.5); } 20% { opacity: 1; transform: translateY(-50%) scale(1.3); } 80% { opacity: 1; transform: translateY(-60%) scale(1); } 100% { opacity: 0; transform: translateY(-90%) scale(0.8); } }
 
-/* Responsive adjustments ONLY for low-height mobile viewports in landscape (Level 7) */
-@media (max-height: 600px) and (max-width: 980px) {
+/* ---------- KNOCKDOWN BANNER ---------- */
+#ko-banner { position: absolute; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center; pointer-events: none; background: rgba(15,23,42,0.35); }
+#ko-banner .ko-box { text-align: center; color: #fff; padding: 3vh 5vw; border-radius: 24px; border: 4px solid #fff; box-shadow: 0 15px 40px rgba(0,0,0,0.45); animation: koGrow 2s ease-out forwards; max-width: 90vw; }
+#ko-banner.p1 .ko-box { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+#ko-banner.p2 .ko-box { background: linear-gradient(135deg, #dc2626, #f87171); }
+#ko-banner .ko-title { font-size: clamp(34px, 11vh, 110px); font-weight: 900; line-height: 1.05; text-shadow: 0 5px 15px rgba(0,0,0,0.35); letter-spacing: 1px; }
+#ko-banner .ko-line { font-size: clamp(16px, 4vh, 38px); font-weight: 800; margin-top: 1.2vh; }
+#ko-banner .ko-cont { font-size: clamp(15px, 3.4vh, 32px); font-weight: 700; margin-top: 1vh; color: #fde68a; }
+@keyframes koGrow { 0% { transform: scale(0.2); opacity: 0; } 18% { transform: scale(1.12); opacity: 1; } 30% { transform: scale(1); } 80% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1.25); opacity: 0; } }
+.ko-row { display: flex; justify-content: center; gap: 18px; font-size: 18px; font-weight: 800; margin-bottom: 16px; flex-wrap: wrap; }
+.ko-chip { padding: 6px 14px; border-radius: 20px; color: #fff; }
 
-    /* 1. MCQ 2x2 Grid Layout */
-    .mcq-container:not(.hidden) {
-        display: grid !important;
-        grid-template-columns: repeat(2, 1fr) !important;
-        grid-template-rows: repeat(2, 1fr) !important;
-        gap: 4px !important;
-        flex: 2 !important;
-    }
+/* ---------- SUMMARY ---------- */
+.result-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-bottom: 1px solid #334155; padding: 8px 0; }
+.result-row:last-child { border-bottom: none; }
+.result-row .who { font-weight: bold; text-align: left; }
+.result-row .pts { font-weight: 800; white-space: nowrap; }
 
-    .mcq-choice-btn {
-        flex: none !important;
-        width: 100% !important;
-        height: 100% !important;
-        font-size: 14px !important;
-        padding: 2px !important;
-        border-radius: 6px !important;
-    }
-
-    /* 2. Keypad Mode Overhaul: Forces perfect uniform row heights */
-    .input-variant-text {
-        gap: 4px !important;
-        grid-auto-rows: 1fr !important; /* Force all rows to distribute height perfectly */
-        flex: 2 !important; /* Gives the keypad grid container expansion priority */
-    }
-
-    /* Target all buttons inside the keypad container uniformly */
-    .input-variant-text button {
-        height: auto !important; /* Allow the grid-auto-rows to govern heights */
-        min-height: 28px !important;
-        font-size: 14px !important;
-        padding: 2px !important;
-        border-radius: 4px !important;
-    }
-
-    /* 3. General Layout Space Savers */
-    #p1-formula-box, #p2-formula-box {
-        font-size: 20px !important;
-        padding: 4px !important;
-        margin: 4px 0 !important;
-        flex: 0.7 !important;
-    }
-
-    .answer-preview-screen {
-        height: 28px !important;
-        line-height: 28px !important;
-        font-size: 16px !important;
-        margin-bottom: 4px !important;
-    }
+/* Portrait tablets / phones: arena on top, two players below */
+@media (orientation: portrait) {
+ #game-screen.active { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 34% 1fr; gap: 8px; padding: 8px; }
+ #game-screen .center-panel { grid-column: 1 / 3; grid-row: 1; }
+ #game-screen .side-panel.p1 { grid-column: 1; grid-row: 2; }
+ #game-screen .side-panel.p2 { grid-column: 2; grid-row: 2; }
 }
-
+/* Very short landscape screens */
+@media (max-height: 520px) and (orientation: landscape) {
+ #game-screen { padding: 6px; gap: 6px; }
+ .side-panel, .center-panel { padding: 6px; gap: 4px; border-radius: 10px; }
+ .keypad { gap: 3px; }
+ .mcq-container { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 4px; }
+}
 </style>
 </head>
 <body>
 <div id="preloader-screen" style="position: fixed; top:0; left:0; width:100%; height:100%; background:#0f172a; z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity 0.4s ease;">
-<img id="ml" style="display: flex; justify-content: center; align-items: center;margin-bottom: 40px;" alt="Base64 Image Example" />
-<div style="font-size:24px; font-weight:bold; margin-bottom:15px; color:#fff;" id="load-status-text">Loading Local Media Assets: 0%</div>
-<div style="width:260px; height:8px; background:#1e293b; border-radius:4px; overflow:hidden;">
-<div id="loader-bar" style="width:0%; height:100%; background:#3b82f6; transition:width 0.1s linear;"></div>
-</div>
-<video id="asset-preloader" muted playsinline style="display:none; width:1px; height:1px;"></video>
-</div>
-
-<div id="menu-screen" class="screen active" style="justify-content:center; align-items:center; min-height:100vh; flex-direction:column; background-color:#0f172a;">
-<img id="ml2" style="display: flex; justify-content: center; align-items: center;" alt="Base64 Image Example" />
-<br>
-<p style="color:#64748b; margin-bottom:30px; font-weight:bold;">Web design and coding by: Bassam Itani</p>
-<br>
-<h1 style="font-size:42px; margin-bottom:10px; background:linear-gradient(to right, #3b82f6, #ef4444); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">MATH ARENA</h1>
-<p style="color:#64748b; margin-bottom:30px; font-weight:bold;">Classroom Multiplayer Tournament Edition</p>
-<div style="display:flex; justify-content:center; width:100%; max-width:400px;">
- <button class="btn btn-blue" style="width:100%; padding:20px; font-size:18px; font-weight:bold;" onclick="openSettings(2)">Setup Battle Arena</button>
-</div>
+ <img id="ml" style="max-width:80vw; max-height:30vh; margin-bottom: 40px;" alt="Logo" />
+ <div style="font-size:24px; font-weight:bold; margin-bottom:15px; color:#fff;" id="load-status-text">Loading Local Media Assets: 0%</div>
+ <div style="width:260px; height:8px; background:#1e293b; border-radius:4px; overflow:hidden;">
+  <div id="loader-bar" style="width:0%; height:100%; background:#3b82f6; transition:width 0.1s linear;"></div>
+ </div>
+ <video id="asset-preloader" muted playsinline style="display:none; width:1px; height:1px;"></video>
 </div>
 
-<div id="settings-screen" class="screen" style="min-height: 100vh; display: none; align-items: center; justify-content: center; background-color: #0f172a; width: 100vw; max-width: 100vw; padding: 20px;">
-<div style="background-color:#1e293b; border:1px solid #334155; padding:25px; border-radius:12px; width:100%; max-width:600px;">
- <h2 style="margin-bottom:20px; color:#fff;">Match Configuration Panel</h2>
- <div style="display:flex; gap:15px; margin-bottom:20px;">
- <div style="flex:1;">
- <label style="font-size:14px; font-weight:bold; color:#94a3b8;">Left Side Name:</label>
- <input type="text" id="t1-name-input" value="1-Jamoa" class="team-input-box">
- </div>
- <div style="flex:1;">
- <label style="font-size:14px; font-weight:bold; color:#94a3b8;">Right Side Name:</label>
- <input type="text" id="t2-name-input" value="2-Jamoa" class="team-input-box">
- </div>
- </div>
- <div style="margin-bottom:20px;">
- <label style="font-size:14px; font-weight:bold; color:#94a3b8;">Number of Match Rounds:</label>
- <select id="round-select" style="width:100%; padding:10px; background:#0f172a; border:1px solid #334155; border-radius:6px; color:#fff; font-size:16px;">
- <option value="1" selected>1 Round (Standard)</option>
- <option value="2">2 Rounds</option>
- <option value="3">3 Rounds</option>
- <option value="4">4 Rounds</option>
- </select>
- </div>
- <div style="margin-bottom:20px;">
- <label style="font-size:14px; font-weight:bold; color:#94a3b8; display:block; margin-bottom:5px;">Match Level:</label>
- <div style="width:100%; padding:10px; background:#0f172a; border:1px solid #334155; border-radius:6px; color:#f59e0b; font-size:16px; font-weight:bold; text-align:center;">Level 7</div>
- </div>
- <div style="margin-bottom:25px;">
- <label style="font-size:14px; font-weight:bold; color:#94a3b8; display:block; margin-bottom:8px;">Input Entry Controls:</label>
- <div style="display:flex; gap:20px; color:#fff;">
- <label style="cursor:pointer;"><input type="radio" name="input-type" value="keypad"> Numerical Keypad</label>
- <label style="cursor:pointer;"><input type="radio" name="input-type" value="mcq" checked> Multiple Choice (MCQ)</label>
- </div>
- </div>
- <button class="btn btn-slate" style="width:100%; margin-bottom:15px;" onclick="openQuestionModal()">⚙️ Filter Question Types</button>
- <div style="display:flex; gap:15px;">
- <button class="btn btn-slate" style="flex:1;" onclick="backToMenu()">Back</button>
- <button class="btn btn-blue" style="flex:2;" onclick="startMatch()">Start Battle Arena</button>
- </div>
-</div>
-</div>
-
-<div id="q-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:99999; align-items:center; justify-content:center;">
-<div style="background-color:#1e293b; border:1px solid #334155; padding:25px; border-radius:12px; width:100%; max-width:680px; color:#fff; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
- <h3 style="margin-bottom:20px; padding-bottom:8px; border-bottom:1px solid #334155; text-align:center; letter-spacing:0.5px;">Advanced Question Filter Matrix</h3>
- <div style="display:flex; gap:24px; margin-bottom:25px;">
- <div style="flex:1;">
- <h4 style="color:#94a3b8; font-size:13px; margin-bottom:12px; text-transform:uppercase; font-weight:800;">Operations</h4>
- <div style="display:flex; flex-direction:column; gap:10px;">
- <label style="cursor:pointer; display:flex; gap:8px;"><input type="checkbox" id="q-add" checked> Addition (+)</label>
- <label style="cursor:pointer; display:flex; gap:8px;"><input type="checkbox" id="q-sub"> Subtraction (-)</label>
- <label style="cursor:pointer; display:flex; gap:8px;"><input type="checkbox" id="q-mul"> Multiplication (×</label>
- <label style="cursor:pointer; display:flex; gap:8px;"><input type="checkbox" id="q-div"> Division (÷)</label>
- <label style="cursor:pointer; display:flex; gap:8px;"><input type="checkbox" id="q-pow"> Powers ($a^b$)</label>
- <label style="cursor:pointer; display:flex; gap:8px;"><input type="checkbox" id="q-pem"> PEMDAS (Order)</label>
- </div>
- </div>
- <div style="flex:1;">
- <h4 style="color:#94a3b8; font-size:13px; margin-bottom:12px; text-transform:uppercase; font-weight:800;">Number Types</h4>
- <div style="display:flex; flex-direction:column; gap:10px;">
- <label style="cursor:pointer; display:flex; gap:8px;"><input type="checkbox" id="n-who" checked> Whole Numbers</label>
- <label style="cursor:pointer; display: flex; gap:8px;"><input type="checkbox" id="n-int"> Integers</label>
- <label style="cursor:pointer; display:flex; gap:8px;"><input type="checkbox" id="n-dec"> Decimals</label>
- <label style="cursor:pointer; display:flex; gap:8px;"><input type="checkbox" id="n-fra"> Fractions (Simp)</label>
- <label style="cursor:pointer; display:flex; gap:8px;"><input type="checkbox" id="n-per"> Percentages</label>
- </div>
- </div>
- <div style="flex:1.2; border-left:1px solid #334155; padding-left:16px;">
- <h4 style="color:#3b82f6; font-size:13px; margin-bottom:12px; text-transform:uppercase; font-weight:800;">Mental Tricks (G7)</h4>
- <div style="display:flex; flex-direction:column; gap:10px; max-height:220px; overflow-y:auto;">
- <label style="cursor:pointer; display:flex; gap:8px; align-items:center;"><input type="checkbox" id="t-sq5"> <span style="font-size:12px;line-height:1.2;">Muliply, Ending in 5</span></label>
- <label style="cursor:pointer; display:flex; gap:8px; align-items:center;"><input type="checkbox" id="t-div5"> <span style="font-size:12px;line-height:1.2;">Dividing by 5</span></label>
- <label style="cursor:pointer; display:flex; gap:8px; align-items:center;"><input type="checkbox" id="t-mul2"> <span style="font-size:12px;line-height:1.2;">Multiplying by 2</span></label>
- <label style="cursor:pointer; display:flex; gap:8px; align-items:center;"><input type="checkbox" id="t-rep11"> <span style="font-size:12px;line-height:1.2;">Multiply 22,33..99</span></label>
- <label style="cursor:pointer; display:flex; gap:8px; align-items:center;"><input type="checkbox" id="t-sqtens"> <span style="font-size:12px;line-height:1.2;">Same Tens, Ones=10</span></label>
- <label style="cursor:pointer; display:flex; gap:8px; align-items:center;"><input type="checkbox" id="t-m11carry"> <span style="font-size:12px;line-height:1.2;">×11 (With Carry)</span></label>
- <label style="cursor:pointer; display:flex; gap:8px; align-items:center;"><input type="checkbox" id="t-teenmul"> <span style="font-size:12px;line-height:1.2;">Teens Mul (11-19)</span></label>
- <label style="cursor:pointer; display: flex; gap:8px; align-items:center;">
- <input type="checkbox" id="t-muleven5">
- <span style="font-size:12px;line-height:1.2;">Multiply Even Number by 5</span>
-</label>
- </div>
- </div>
- </div>
- <button class="btn btn-blue" style="width:100%; padding:14px; font-weight:bold; font-size:16px;" onclick="closeQuestionModal()">Apply Settings & Close</button>
-</div>
-</div>
-<div id="game-screen" class="screen" style="max-width: 100vw; width: 100vw; height: 100vh; padding: 12px; margin: 0; align-items: stretch; gap: 14px; display: none;">
-<!-- LEFT PANEL: PLAYER 1 DASHBOARD -->
-<div style="flex: 1; background: #fff; border-radius: 16px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; overflow: hidden; padding: 14px;">
- <div style="background: var(--blue-team); color: #fff; padding: 10px 14px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 18px;">
- <span id="dash-p1-title">1-Jamoa</span>
- </div>
-<!-- Compact Question Formula Box -->
-<div id="p1-formula-box" style="flex: 0.7; background: #f8fafc; border-radius: 12px; margin: 12px 0 6px 0; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: bold; color: var(--blue-team); border: 1px solid #e2e8f0; padding: 10px; box-sizing: border-box;"></div>
-<!-- Fixed Height Answer Preview Box -->
-<div id="p1-preview" class="answer-preview-screen" style="height: 48px; min-height: 48px; width: 100%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: bold; color: #1e293b; box-sizing: border-box;"></div>
-<!-- 3-Column Large Keypad Layout with Decimal and Slash keys -->
-<div id="p1-text-area" class="input-variant-text" style="display: flex; flex-direction: column; width: 100%; gap: 10px; margin-bottom: 12px;">
- <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%;">
- <button class="key-btn" onclick="pressKey(1,'1')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">1</button>
- <button class="key-btn" onclick="pressKey(1,'2')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">2</button>
- <button class="key-btn" onclick="pressKey(1,'3')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">3</button>
- <button class="key-btn" onclick="pressKey(1,'4')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">4</button>
- <button class="key-btn" onclick="pressKey(1,'5')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">5</button>
- <button class="key-btn" onclick="pressKey(1,'6')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">6</button>
- <button class="key-btn" onclick="pressKey(1,'7')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">7</button>
- <button class="key-btn" onclick="pressKey(1,'8')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">8</button>
- <button class="key-btn" onclick="pressKey(1,'9')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">9</button>
- <button id="p1-key-dot" class="key-btn" onclick="pressKey(1,'.')" style="background:#e2e8f0; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">.</button>
- <button class="key-btn" onclick="pressKey(1,'0')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">0</button>
- <button class="key-btn" onclick="pressKey(1,'/')" style="background:#e2e8f0; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">/</button>
- </div>
- <div style="display: flex; gap: 10px; width: 100%;">
- <button class="key-btn" onclick="pressKey(1,'C')" style="background:#ef4444; color:#fff; width: 25%; padding: 16px 0; font-size: 20px; font-weight: bold; border-radius: 8px; border: none; cursor: pointer;">✕</button>
- <button class="key-btn" onclick="submitAnswer(1)" style="background:#3b82f6; color:#fff; width: 75%; padding: 16px 0; font-size: 20px; font-weight: bold; border-radius: 8px; border: none; cursor: pointer;">✓ Submit</button>
- </div>
-</div>
- <div id="p1-mcq-area" class="mcq-container hidden" style="width: 100%; display: flex; flex-direction: column; gap: 10px; flex: 1.5;">
- <button id="p1-mcq-0" class="mcq-choice-btn" style="flex:1; width:100%; background:#f8fafc; color:#1e293b; border:2px solid #cbd5e1; font-size:22px; font-weight:bold; border-radius:12px;" onclick="selectMcq(1,0)"></button>
- <button id="p1-mcq-1" class="mcq-choice-btn" style="flex:1; width:100%; background:#f8fafc; color:#1e293b; border:2px solid #cbd5e1; font-size:22px; font-weight:bold; border-radius:12px;" onclick="selectMcq(1,1)"></button>
- <button id="p1-mcq-2" class="mcq-choice-btn" style="flex:1; width:100%; background:#f8fafc; color:#1e293b; border:2px solid #cbd5e1; font-size:22px; font-weight:bold; border-radius:12px;" onclick="selectMcq(1,2)"></button>
- <button id="p1-mcq-3" class="mcq-choice-btn" style="flex:1; width:100%; background:#f8fafc; color:#1e293b; border:2px solid #cbd5e1; font-size:22px; font-weight:bold; border-radius:12px;" onclick="selectMcq(1,3)"></button>
+<!-- MENU -->
+<div id="menu-screen" class="screen menu-like active">
+ <div class="center-block">
+  <img id="ml2" style="max-width:80vw; max-height:28vh;" alt="Logo" />
+  <p style="color:#64748b; margin:24px 0; font-weight:bold;">Web design and coding by: Bassam Itani</p>
+  <h1 style="font-size:42px; margin-bottom:10px; background:linear-gradient(to right, #3b82f6, #ef4444); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;">MATH ARENA</h1>
+  <p style="color:#64748b; margin-bottom:30px; font-weight:bold;">Classroom Multiplayer Tournament Edition</p>
+  <div style="width:100%; max-width:400px;">
+   <button class="btn btn-blue" style="width:100%; padding:20px; font-size:18px;" onclick="openSettings()">Setup Battle Arena</button>
+  </div>
  </div>
 </div>
 
-<!-- CENTER PANEL: LIVE VIDEO ARENA -->
-<div style="flex: 1.2; background: #fff; border-radius: 16px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; overflow: hidden; padding: 14px; position: relative;">
- <div style="display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border-bottom: 1px solid #f1f5f9; font-weight: bold; color: #475569; font-size: 14px; margin-bottom: 8px;">
- <div style="display: flex; flex-direction: column; align-items: flex-start;">
- <span id="center-p1-label" style="font-size: 12px; color: #94a3b8;">1-Jamoa</span>
- </div>
- <div style="display: flex; flex-direction: column; align-items: center; gap: 4px;">
- <div id="round-indicator-badge" style="background: #3b82f6; color: #fff; font-size: 11px; padding: 3px 12px; border-radius: 20px; font-weight: bold; text-transform: uppercase;">ROUND 1 / 1</div>
- <div style="display: flex; align-items: center; gap: 6px; color: #0284c7; font-size: 15px; font-weight: 800;">
- <span>⏱</span><span id="center-timer-text">00:00</span>
- </div>
- </div>
- <div style="display: flex; flex-direction: column; align-items: flex-end;">
- <span id="center-p2-label" style="font-size: 12px; color: #94a3b8;">2-Jamoa</span>
- </div>
- </div>
- <div class="arena-wrapper">
- <div id="center-line-marker"></div>
- <video id="arena-video" autoplay loop muted playsinline>
- <source id="video-source" src="assets/main.mp4" type="video/mp4">
- </video>
- </div>
- <div class="timer-track-wrapper">
- <div id="global-timer"></div>
- </div>
-</div>
-<!-- RIGHT PANEL: PLAYER 2 DASHBOARD -->
-<div style="flex: 1; background: #fff; border-radius: 16px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); display: flex; flex-direction: column; overflow: hidden; padding: 14px;">
- <div style="background: var(--red-team); color: #fff; padding: 10px 14px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 18px;">
- <span id="dash-p2-title">2-Jamoa</span>
- </div>
-<!-- Compact Question Formula Box -->
-<div id="p2-formula-box" style="flex: 0.7; background: #f8fafc; border-radius: 12px; margin: 12px 0 6px 0; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: bold; color: var(--red-team); border: 1px solid #e2e8f0; padding: 10px; box-sizing: border-box;"></div>
-<!-- Fixed Height Answer Preview Box -->
-<div id="p2-preview" class="answer-preview-screen" style="height: 48px; min-height: 48px; width: 100%; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: bold; color: #1e293b; box-sizing: border-box;"></div>
-<!-- 3-Column Large Keypad Layout with Decimal and Slash keys -->
-<div id="p2-text-area" class="input-variant-text" style="display: flex; flex-direction: column; width: 100%; gap: 10px; margin-bottom: 12px;">
- <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%;">
- <button class="key-btn" onclick="pressKey(2,'1')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">1</button>
- <button class="key-btn" onclick="pressKey(2,'2')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">2</button>
- <button class="key-btn" onclick="pressKey(2,'3')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">3</button>
- <button class="key-btn" onclick="pressKey(2,'4')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">4</button>
- <button class="key-btn" onclick="pressKey(2,'5')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">5</button>
- <button class="key-btn" onclick="pressKey(2,'6')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">6</button>
- <button class="key-btn" onclick="pressKey(2,'7')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">7</button>
- <button class="key-btn" onclick="pressKey(2,'8')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">8</button>
- <button class="key-btn" onclick="pressKey(2,'9')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">9</button>
- <button id="p2-key-dot" class="key-btn" onclick="pressKey(2,'.')" style="background:#e2e8f0; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">.</button>
- <button class="key-btn" onclick="pressKey(2,'0')" style="background:#f8fafc; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">0</button>
- <button class="key-btn" onclick="pressKey(2,'/')" style="background:#e2e8f0; color:#334155; border:1px solid #cbd5e1; padding: 14px 0; font-size: 22px; font-weight: bold; border-radius: 8px; cursor: pointer;">/</button>
- </div>
- <div style="display: flex; gap: 10px; width: 100%;">
- <button class="key-btn" onclick="pressKey(2,'C')" style="background:#ef4444; color:#fff; width: 25%; padding: 16px 0; font-size: 20px; font-weight: bold; border-radius: 8px; border: none; cursor: pointer;">✕</button>
- <button class="key-btn" onclick="submitAnswer(2)" style="background:#ef4444; color:#fff; width: 75%; padding: 16px 0; font-size: 20px; font-weight: bold; border-radius: 8px; border: none; cursor: pointer;">✓ Submit</button>
+<!-- SETTINGS -->
+<div id="settings-screen" class="screen menu-like">
+ <div class="center-block">
+  <div class="card">
+   <h2 style="margin-bottom:20px;">Match Configuration Panel</h2>
+   <div class="settings-row">
+    <div>
+     <label class="field-label">Left Side Name:</label>
+     <input type="text" id="t1-name-input" value="Lions" class="team-input-box" maxlength="20">
+    </div>
+    <div>
+     <label class="field-label">Right Side Name:</label>
+     <input type="text" id="t2-name-input" value="Eagles" class="team-input-box" maxlength="20">
+    </div>
+   </div>
+   <div class="settings-row">
+    <div>
+     <label class="field-label">Round Time (minutes):</label>
+     <input type="number" id="round-time-input" value="3" min="0.5" max="60" step="0.5" class="team-input-box">
+    </div>
+    <div>
+     <label class="field-label">Match Level:</label>
+     <div style="margin-top:5px; padding:10px; background:#0f172a; border:1px solid #334155; border-radius:6px; color:#f59e0b; font-size:16px; font-weight:bold; text-align:center;">Level 7</div>
+    </div>
+   </div>
+   <div style="margin-bottom:22px;">
+    <label class="field-label" style="margin-bottom:8px;">Input Entry Controls:</label>
+    <div style="display:flex; gap:20px; color:#fff; flex-wrap:wrap;">
+     <label style="cursor:pointer;"><input type="radio" name="input-type" value="keypad"> Numerical Keypad</label>
+     <label style="cursor:pointer;"><input type="radio" name="input-type" value="mcq" checked> Multiple Choice (MCQ)</label>
+    </div>
+   </div>
+   <button class="btn btn-slate" style="width:100%; margin-bottom:15px;" onclick="openQuestionModal()">⚙️ Filter Question Types</button>
+   <div style="display:flex; gap:15px;">
+    <button class="btn btn-slate" style="flex:1;" onclick="backToMenu()">Back</button>
+    <button class="btn btn-blue" style="flex:2;" onclick="startMatch()">Start Battle Arena</button>
+   </div>
+  </div>
  </div>
 </div>
- <div id="p2-mcq-area" class="mcq-container hidden" style="width: 100%; display: flex; flex-direction: column; gap: 8px; flex: 1.5;">
- <button id="p2-mcq-0" class="mcq-choice-btn" style="flex:1; width:100%; background:#f8fafc; color:#1e293b; border:2px solid #cbd5e1; font-size:22px; font-weight:bold; border-radius:12px;" onclick="selectMcq(2,0)"></button>
- <button id="p2-mcq-1" class="mcq-choice-btn" style="flex:1; width:100%; background:#f8fafc; color:#1e293b; border:2px solid #cbd5e1; font-size:22px; font-weight:bold; border-radius:12px;" onclick="selectMcq(2,1)"></button>
- <button id="p2-mcq-2" class="mcq-choice-btn" style="flex:1; width:100%; background:#f8fafc; color:#1e293b; border:2px solid #cbd5e1; font-size:22px; font-weight:bold; border-radius:12px;" onclick="selectMcq(2,2)"></button>
- <button id="p2-mcq-3" class="mcq-choice-btn" style="flex:1; width:100%; background:#f8fafc; color:#1e293b; border:2px solid #cbd5e1; font-size:22px; font-weight:bold; border-radius:12px;" onclick="selectMcq(2,3)"></button>
+
+<!-- FILTER MODAL -->
+<div id="q-modal">
+ <div class="modal-box">
+  <h3 style="margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #334155;">Advanced Question Filter Matrix</h3>
+  <div class="filter-tools">
+   <button class="btn btn-slate btn-small" onclick="setAllFilters(true)">☑ Select All</button>
+   <button class="btn btn-slate btn-small" onclick="setAllFilters(false)">☐ Deselect All</button>
+   <button class="btn btn-slate btn-small" onclick="setDefaultFilters()">↺ Default</button>
+  </div>
+  <div class="filter-cols">
+   <div>
+    <h4>Operations</h4>
+    <div class="filter-list">
+     <label><input type="checkbox" id="q-add" checked> Addition (+)</label>
+     <label><input type="checkbox" id="q-sub"> Subtraction (−)</label>
+     <label><input type="checkbox" id="q-mul"> Multiplication (×)</label>
+     <label><input type="checkbox" id="q-div"> Division (÷)</label>
+     <label><input type="checkbox" id="q-pow"> Powers ($a^b$)</label>
+     <label><input type="checkbox" id="q-pem"> PEMDAS (Order)</label>
+    </div>
+   </div>
+   <div>
+    <h4>Number Types</h4>
+    <div class="filter-list">
+     <label><input type="checkbox" id="n-who" checked> Whole Numbers</label>
+     <label><input type="checkbox" id="n-int"> Integers</label>
+     <label><input type="checkbox" id="n-dec"> Decimals</label>
+     <label><input type="checkbox" id="n-fra"> Fractions (Simp)</label>
+     <label><input type="checkbox" id="n-per"> Percentages</label>
+    </div>
+   </div>
+   <div style="border-left:1px solid #334155; padding-left:16px;">
+    <h4 style="color:#3b82f6;">Mental Tricks (G7)</h4>
+    <div class="filter-list">
+     <label><input type="checkbox" class="trick" id="t-sq5" checked> Multiply, Ending in 5</label>
+     <label><input type="checkbox" class="trick" id="t-div5" checked> Dividing by 5</label>
+     <label><input type="checkbox" class="trick" id="t-mul2" checked> Multiplying by 2</label>
+     <label><input type="checkbox" class="trick" id="t-rep11" checked> Multiply 22, 33 … 99</label>
+     <label><input type="checkbox" class="trick" id="t-sqtens" checked> Same Tens, Ones = 10</label>
+     <label><input type="checkbox" class="trick" id="t-m11carry" checked> ×11 (With Carry)</label>
+     <label><input type="checkbox" class="trick" id="t-teenmul" checked> Teens Mul (11–19)</label>
+     <label><input type="checkbox" class="trick" id="t-muleven5" checked> Multiply Even Number by 5</label>
+    </div>
+   </div>
+  </div>
+  <button class="btn btn-blue" style="width:100%; padding:14px;" onclick="closeQuestionModal()">Apply Settings &amp; Close</button>
  </div>
 </div>
+
+<!-- GAME -->
+<div id="game-screen" class="screen">
+ <div class="side-panel p1">
+  <div class="team-head p1"><span class="team-name" id="dash-p1-title">Lions</span><span class="team-points" id="p1-points">0 points</span></div>
+  <div id="p1-formula-box" class="formula-box"></div>
+  <div id="p1-preview" class="answer-preview-screen"></div>
+  <div id="p1-text-area" class="keypad"></div>
+  <div id="p1-mcq-area" class="mcq-container hidden"></div>
+ </div>
+
+ <div class="center-panel">
+  <div class="center-head">
+   <span id="center-p1-label" class="side-label">Lions</span>
+   <div class="clock" id="clock-box"><span>⏱</span><span id="center-timer-text">03:00</span></div>
+   <span id="center-p2-label" class="side-label right">Eagles</span>
+   <button class="fs-btn" id="fs-btn" title="Full screen" onclick="toggleFullscreen()">⛶</button>
+  </div>
+  <div class="arena-wrapper">
+   <div id="center-line-marker"></div>
+   <video id="arena-video" autoplay loop muted playsinline>
+    <source id="video-source" src="assets/main.mp4" type="video/mp4">
+   </video>
+   <div id="round-overlay" class="hidden">
+    <div class="ov-title" id="ov-title"></div>
+    <div class="ov-sub" id="ov-sub"></div>
+    <button id="ov-btn" class="btn btn-blue btn-small" onclick="showSummary()">Show Results ▶</button>
+   </div>
+  </div>
+  <div class="timer-track-wrapper"><div id="global-timer"></div></div>
+ </div>
+
+ <div id="ko-banner" class="hidden"><div class="ko-box"><div class="ko-title" id="ko-title"></div><div class="ko-line" id="ko-line"></div><div class="ko-cont">Round continues…</div></div></div>
+
+ <div class="side-panel p2">
+  <div class="team-head p2"><span class="team-name" id="dash-p2-title">Eagles</span><span class="team-points" id="p2-points">0 points</span></div>
+  <div id="p2-formula-box" class="formula-box"></div>
+  <div id="p2-preview" class="answer-preview-screen"></div>
+  <div id="p2-text-area" class="keypad"></div>
+  <div id="p2-mcq-area" class="mcq-container hidden"></div>
+ </div>
 </div>
-<div id="summary-screen" class="screen" style="justify-content:center; align-items:center; min-height:100vh; display:none; background-color:#0f172a; width:100vw; max-width:100vw; padding:20px;">
-<div style="background-color:#1e293b; border:1px solid #334155; padding:35px; border-radius:16px; text-align:center; width:100%; max-width:540px; color:#fff; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);">
- <h2 style="margin-bottom:8px; letter-spacing:0.5px; text-transform:uppercase; color:#94a3b8; font-size:16px;">Tournament Concluded</h2>
- <h1 id="win-announcement" style="font-size:30px; margin-bottom:20px; color:#f59e0b; font-weight:800; line-height:1.2;">-</h1>
- <div style="background:rgba(15, 23, 42, 0.4); border:1px solid #334155; border-radius:12px; padding:18px; margin-bottom:25px; display:flex; flex-direction:column; gap:12px; font-size:16px;">
- <div style="display:flex; justify-content:space-between; border-bottom:1px solid #334155; padding-bottom:8px;">
- <span style="color:#94a3b8; font-weight:bold;">Teams Competed:</span>
-<span id="final-stats-scores" style="font-weight:bold; color:#fff;">-</span>
+
+<!-- SUMMARY -->
+<div id="summary-screen" class="screen menu-like">
+ <div class="center-block">
+  <div class="card" style="max-width:560px; padding:32px; text-align:center; color:#fff; box-shadow:0 10px 25px -5px rgba(0,0,0,0.3);">
+   <h2 style="margin-bottom:8px; letter-spacing:0.5px; text-transform:uppercase; color:#94a3b8; font-size:16px;">Round Concluded</h2>
+   <h1 id="win-announcement" style="font-size:30px; margin-bottom:6px; color:#f59e0b; font-weight:800; line-height:1.2;">-</h1>
+   <p id="win-reason" style="color:#94a3b8; font-weight:bold; margin-bottom:12px;">-</p>
+   <div class="ko-row"><span class="ko-chip" id="ko-chip-1" style="background:#3b82f6;">-</span><span class="ko-chip" id="ko-chip-2" style="background:#ef4444;">-</span></div>
+   <div style="background:rgba(15,23,42,0.4); border:1px solid #334155; border-radius:12px; padding:12px 18px; margin-bottom:24px; font-size:16px;">
+    <div class="result-row"><span class="who" id="res-line-1">-</span><span class="pts" id="res-pts-1" style="color:#10b981;">-</span></div>
+    <div class="result-row"><span class="who" id="res-line-2">-</span><span class="pts" id="res-pts-2" style="color:#f87171;">-</span></div>
+    <div class="result-row"><span class="who" style="color:#94a3b8;">Round Duration:</span><span class="pts" id="final-stats-duration" style="color:#38bdf8;">00:00</span></div>
+   </div>
+   <div style="display:flex; flex-direction:column; gap:12px;">
+    <button class="btn btn-blue" style="width:100%; padding:15px; font-size:18px;" onclick="startMatch()">🔄 Start Another Match</button>
+    <button class="btn btn-slate" style="width:100%; padding:12px; font-size:15px;" onclick="backToMenu()">Return to Main Menu</button>
+   </div>
+  </div>
  </div>
- <div style="display:flex; justify-content:space-between; padding-top:4px;">
- <span style="color:#94a3b8; font-weight:bold;">Total Round Duration:</span>
- <span id="final-stats-duration" style="font-weight:bold; color:#0284c7;">00:00</span>
- </div>
- </div>
- <div style="display:flex; flex-direction:column; gap:12px;">
- <button class="btn btn-blue" style="width:100%; padding:15px; font-size:18px; font-weight:bold;" onclick="startMatch()">🔄 Start Another Match</button>
- <button class="btn btn-slate" style="width:100%; padding:12px; font-size:15px;" onclick="backToMenu()">Return to Main Menu</button>
- </div>
-</div>
 </div>
 
 <audio id="tournament-bg-audio" loop preload="auto"><source src="assets/audio.mp3" type="audio/mpeg"></audio>
@@ -344,643 +330,623 @@ document.getElementById("ml").src = m1;
 document.getElementById("ml2").src = m1;
 
 // --- GAME STATE CONFIGURATION ---
-let config = { players: 2, pool: [], numbers: [], input: 'keypad', level: 7, totalRounds: 1, p1Name: 'Team Blue', p2Name: 'Team Red' };
-let game = { modifier: 0, interval: null, time: 0, questionAge: 0, currentRound: 1, roundActive: false, ans: "", p1In: "", p2In: "" };
-let tournament = { p1RoundsWon: 0, p2RoundsWon: 0 }; // Track actual round victories instead of raw scores
+const KO_STEPS = 30;             // steps needed to knock down the opponent
+const QUESTION_LIMIT = 30;       // seconds before a question is skipped
+let config = { pool: [], numbers: [], input: 'mcq', level: 7, roundSeconds: 180, p1Name: 'Lions', p2Name: 'Eagles' };
+let game = { modifier: 0, interval: null, time: 0, questionAge: 0, lastTick: 0, roundActive: false, locked: false,
+             ans: "", p1In: "", p2In: "", scores: { 1: 0, 2: 0 }, transitionTimer: null, endTimer: null };
 const VIDEO_ASSETS = { blueWin: "assets/win_blue.mp4", redWin: "assets/win_red.mp4", idle: "assets/main.mp4" };
+
+// --- BUILD KEYPADS & MCQ BUTTONS ---
+function buildControls() {
+ [1, 2].forEach(p => {
+  const pad = document.getElementById(`p${p}-text-area`);
+  let html = '';
+  ['1','2','3','4','5','6','7','8','9'].forEach(k => html += `<button class="key-btn" onclick="pressKey(${p},'${k}')">${k}</button>`);
+  html += `<button id="p${p}-key-dot" class="key-btn alt" onclick="pressKey(${p},'.')">.</button>`;
+  html += `<button class="key-btn" onclick="pressKey(${p},'0')">0</button>`;
+  html += `<button class="key-btn alt" onclick="pressKey(${p},'/')">/</button>`;
+  html += `<button class="key-btn clear" onclick="pressKey(${p},'C')">✕</button>`;
+  html += `<button class="key-btn submit" onclick="submitAnswer(${p})">✓ Submit</button>`;
+  pad.innerHTML = html;
+  const mcq = document.getElementById(`p${p}-mcq-area`);
+  let mh = '';
+  for (let i = 0; i < 4; i++) mh += `<button id="p${p}-mcq-${i}" class="mcq-choice-btn" onclick="selectMcq(${p},${i})"></button>`;
+  mcq.innerHTML = mh;
+ });
+}
+buildControls();
 
 // --- PRELOADER SCREEN HANDLERS ---
 function updatePreloaderMeter(v) {
  const t = document.getElementById('load-status-text');
  const f = document.getElementById('loader-bar');
- if(t) t.innerText = `Loading Local Media Assets: ${v}%`;
- if(f) f.style.width = `${v}%`;
+ if (t) t.innerText = `Loading Local Media Assets: ${v}%`;
+ if (f) f.style.width = `${v}%`;
 }
 function dismissPreloader() {
  const o = document.getElementById('preloader-screen');
- if(o) {
- o.style.opacity = '0';
- setTimeout(() => { o.style.display = 'none'; }, 400);
- }
+ if (o) { o.style.opacity = '0'; setTimeout(() => { o.style.display = 'none'; }, 400); }
 }
 window.addEventListener('DOMContentLoaded', () => {
  const p = document.getElementById('asset-preloader');
  if (!p) { dismissPreloader(); return; }
  p.src = VIDEO_ASSETS.idle;
- try { p.load(); } catch(e) {}
+ try { p.load(); } catch (e) {}
  let fake = 0;
- const fallbackInt = setInterval(() => {
- fake += 10;
- if (fake <= 90) updatePreloaderMeter(fake);
- }, 70);
- const forceTimeout = setTimeout(() => {
- clearInterval(fallbackInt);
- updatePreloaderMeter(100);
- setTimeout(dismissPreloader, 150);
- }, 1000);
- p.addEventListener('canplaythrough', () => {
- clearInterval(fallbackInt);
- clearTimeout(forceTimeout);
- updatePreloaderMeter(100);
- setTimeout(dismissPreloader, 150);
- });
+ const fallbackInt = setInterval(() => { fake += 10; if (fake <= 90) updatePreloaderMeter(fake); }, 70);
+ const finish = () => { clearInterval(fallbackInt); clearTimeout(forceTimeout); updatePreloaderMeter(100); setTimeout(dismissPreloader, 150); };
+ const forceTimeout = setTimeout(finish, 1000);
+ p.addEventListener('canplaythrough', finish, { once: true });
+ if (!document.fullscreenEnabled) { const b = document.getElementById('fs-btn'); if (b) b.style.display = 'none'; }
 });
 
-// --- ROUTING & AUDIO NAVIGATION ---
-function showScreen(id) {
- document.querySelectorAll('.screen').forEach(s => {
- s.style.setProperty('display', 'none', 'important');
- s.classList.remove('active');
- });
- const target = document.getElementById(id);
- if (!target) return;
- if (id === 'game-screen' || id === 'summary-screen' || id === 'settings-screen' || id === 'menu-screen') {
- target.style.setProperty('display', 'flex', 'important');
- if(id !== 'game-screen') {
- target.style.setProperty('flex-direction', 'column', 'important');
- target.style.setProperty('align-items', 'center', 'important');
- target.style.setProperty('justify-content', 'center', 'important');
- target.style.setProperty('min-height', '100vh', 'important');
- target.style.setProperty('width', '100vw', 'important');
- target.style.setProperty('max-width', '100vw', 'important');
- target.style.setProperty('padding', '20px', 'important');
- }
- } else {
- target.style.display = 'block';
- }
- target.classList.add('active');
+// --- MATH RENDERING (with fallback if KaTeX did not load) ---
+function plainMath(tex) {
+ return tex.replace(/\\left\(|\\right\)/g, m => m.includes('left') ? '(' : ')')
+  .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '$1/$2')
+  .replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\%/g, '%')
+  .replace(/\\text\{([^}]*)\}/g, '$1').replace(/\^\{([^}]*)\}/g, '^$1').replace(/\\/g, '');
 }
-function openSettings(p) { config.players = 2; showScreen('settings-screen'); }
-function backToMenu() {
+function renderMath(tex, el) {
+ if (!el) return;
+ el.innerHTML = '';
+ if (window.katex) { try { katex.render(tex, el, { throwOnError: false }); return; } catch (e) {} }
+ el.textContent = plainMath(tex);
+}
+
+// --- ROUTING & AUDIO ---
+function showScreen(id) {
+ document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+ const target = document.getElementById(id);
+ if (target) target.classList.add('active');
+}
+function clearPendingTimers() {
  clearInterval(game.interval);
- game.currentRound = 1;
+ clearTimeout(game.transitionTimer);
+ clearTimeout(game.endTimer);
+ clearTimeout(game.overtimeTimer);
+}
+function stopApplause() {
+ const c = document.getElementById('tournament-applause-audio');
+ if (c) { c.onended = null; c.pause(); c.currentTime = 0; }
+}
+function openSettings() { showScreen('settings-screen'); }
+function backToMenu() {
+ clearPendingTimers();
+ game.roundActive = false;
  toggleMatchAudio('stop');
+ stopApplause();
+ switchVideoState('idle');
  showScreen('menu-screen');
 }
 function openQuestionModal() { document.getElementById('q-modal').style.display = 'flex'; }
 function closeQuestionModal() { document.getElementById('q-modal').style.display = 'none'; }
+function setAllFilters(on) { document.querySelectorAll('#q-modal input[type=checkbox]').forEach(cb => cb.checked = on); }
+function setDefaultFilters() {
+ setAllFilters(false);
+ document.getElementById('q-add').checked = true;
+ document.getElementById('n-who').checked = true;
+ document.querySelectorAll('#q-modal .trick').forEach(cb => cb.checked = true);
+}
 function toggleMatchAudio(cmd) {
  const a = document.getElementById('tournament-bg-audio');
  if (!a) return;
  if (cmd === 'play') { a.currentTime = 0; a.play().catch(e => {}); }
  else { a.pause(); a.currentTime = 0; }
 }
+function toggleFullscreen() {
+ if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+ else document.exitFullscreen().catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => setTimeout(updateVisualPosition, 150));
+window.addEventListener('resize', () => updateVisualPosition());
 
 // --- ARENA SETUP ENGINE ---
+function isChecked(id) { const el = document.getElementById(id); return !!(el && el.checked); }
 function startMatch() {
- const freshLine = document.getElementById('center-line-marker'); if(freshLine) freshLine.style.display = 'block';
+ clearPendingTimers();
+ stopApplause();
  const activeInputEl = document.querySelector('input[name="input-type"]:checked');
  config.input = activeInputEl ? activeInputEl.value : 'keypad';
- config.totalRounds = parseInt(document.getElementById('round-select').value) || 1;
- config.level = 7;
- config.p1Name = document.getElementById('t1-name-input').value.trim() || '1-Jamoa';
- config.p2Name = document.getElementById('t2-name-input').value.trim() || '2-Jamoa';
- config.pool = [];
- if(document.getElementById('q-add') && document.getElementById('q-add').checked) config.pool.push('add');
- if(document.getElementById('q-sub') && document.getElementById('q-sub').checked) config.pool.push('sub');
- if(document.getElementById('q-mul') && document.getElementById('q-mul').checked) config.pool.push('mul');
- if(document.getElementById('q-div') && document.getElementById('q-div').checked) config.pool.push('div');
- if(document.getElementById('q-pow') && document.getElementById('q-pow').checked) config.pool.push('pow');
- if(document.getElementById('q-pem') && document.getElementById('q-pem').checked) config.pool.push('pemdas');
- if(document.getElementById('t-sq5') && document.getElementById('t-sq5').checked) config.pool.push('sq5');
- if(document.getElementById('t-div5') && document.getElementById('t-div5').checked) config.pool.push('div5');
- if(document.getElementById('t-mul2') && document.getElementById('t-mul2').checked) config.pool.push('mul2');
- if(document.getElementById('t-rep11') && document.getElementById('t-rep11').checked) config.pool.push('rep11');
- if(document.getElementById('t-sqtens') && document.getElementById('t-sqtens').checked) config.pool.push('sqtens');
- if(document.getElementById('t-m11carry') && document.getElementById('t-m11carry').checked) config.pool.push('m11carry');
- if(document.getElementById('t-teenmul') && document.getElementById('t-teenmul').checked) config.pool.push('teenmul');
- if(document.getElementById('t-muleven5') && document.getElementById('t-muleven5').checked) config.pool.push('muleven5');
- if(config.pool.length === 0) config.pool.push('add');
- config.numbers = [];
- if(document.getElementById('n-who') && document.getElementById('n-who').checked) config.numbers.push('whole');
- if(document.getElementById('n-int') && document.getElementById('n-int').checked) config.numbers.push('integer');
- if(document.getElementById('n-dec') && document.getElementById('n-dec').checked) config.numbers.push('decimal');
- if(document.getElementById('n-fra') && document.getElementById('n-fra').checked) config.numbers.push('fraction');
- if(document.getElementById('n-per') && document.getElementById('n-per').checked) config.numbers.push('percent');
- if(config.numbers.length === 0) config.numbers.push('whole');
+ let mins = parseFloat(document.getElementById('round-time-input').value);
+ if (!isFinite(mins) || mins <= 0) mins = 3;
+ mins = Math.min(60, Math.max(0.5, mins));
+ document.getElementById('round-time-input').value = mins;
+ config.roundSeconds = Math.round(mins * 60);
+ config.p1Name = document.getElementById('t1-name-input').value.trim() || 'Lions';
+ config.p2Name = document.getElementById('t2-name-input').value.trim() || 'Eagles';
+
+ const opMap = { 'q-add': 'add', 'q-sub': 'sub', 'q-mul': 'mul', 'q-div': 'div', 'q-pow': 'pow', 'q-pem': 'pemdas',
+  't-sq5': 'sq5', 't-div5': 'div5', 't-mul2': 'mul2', 't-rep11': 'rep11', 't-sqtens': 'sqtens', 't-m11carry': 'm11carry', 't-teenmul': 'teenmul', 't-muleven5': 'muleven5' };
+ config.pool = Object.keys(opMap).filter(isChecked).map(k => opMap[k]);
+ if (config.pool.length === 0) config.pool.push('add');
+ const numMap = { 'n-who': 'whole', 'n-int': 'integer', 'n-dec': 'decimal', 'n-fra': 'fraction', 'n-per': 'percent' };
+ config.numbers = Object.keys(numMap).filter(isChecked).map(k => numMap[k]);
+ if (config.numbers.length === 0) config.numbers.push('whole');
+
  document.getElementById('dash-p1-title').innerText = config.p1Name;
  document.getElementById('dash-p2-title').innerText = config.p2Name;
  document.getElementById('center-p1-label').innerText = config.p1Name;
  document.getElementById('center-p2-label').innerText = config.p2Name;
- if(game.currentRound === 1) { tournament.p1RoundsWon = 0; tournament.p2RoundsWon = 0; }
- document.getElementById('round-indicator-badge').innerText = `ROUND ${game.currentRound} / ${config.totalRounds}`;
- document.querySelectorAll('.input-variant-text, .mcq-container, .answer-preview-screen').forEach(el => el.classList.add('hidden'));
- if(config.input === 'keypad') {
- document.getElementById('p1-text-area').classList.remove('hidden'); document.getElementById('p2-text-area').classList.remove('hidden');
- document.getElementById('p1-preview').classList.remove('hidden'); document.getElementById('p2-preview').classList.remove('hidden');
- } else {
- document.getElementById('p1-mcq-area').classList.remove('hidden'); document.getElementById('p2-mcq-area').classList.remove('hidden');
- }
- game.modifier = 0; game.roundActive = true; game.time = 0; game.questionAge = 0;
- switchVideoState('idle'); updateVisualPosition(); generateQuestion(); showScreen('game-screen');
+
+ const keypad = config.input === 'keypad';
+ [1, 2].forEach(p => {
+  document.getElementById(`p${p}-text-area`).classList.toggle('hidden', !keypad);
+  document.getElementById(`p${p}-preview`).classList.toggle('hidden', !keypad);
+  document.getElementById(`p${p}-mcq-area`).classList.toggle('hidden', keypad);
+  document.getElementById(`p${p}-preview`).innerText = '';
+ });
+ clearFlashes();
+
+ game.modifier = 0; game.time = 0; game.questionAge = 0; game.scores = { 1: 0, 2: 0 }; game.kos = { 1: 0, 2: 0 }; game.overtime = 0; game.paused = false;
+ document.getElementById('ko-banner').classList.add('hidden');
+ game.p1In = ""; game.p2In = ""; game.locked = false; game.roundActive = true;
+ document.getElementById('round-overlay').classList.add('hidden');
+ document.getElementById('center-line-marker').style.display = 'block';
+ document.getElementById('global-timer').style.width = '0%';
+ updateScoreboard(); updateClock(config.roundSeconds);
+ switchVideoState('idle');
+ showScreen('game-screen');
+ updateVisualPosition();
+ generateQuestion();
  startTimer(); toggleMatchAudio('play');
 }
 function gcd(a, b) { return b ? gcd(b, a % b) : a; }
 
+// --- SCORE DISPLAY ---
+function ptsLabel(n) { return `${n} point${n === 1 ? '' : 's'}`; }
+function updateScoreboard(bumpP) {
+ [1, 2].forEach(p => {
+  const el = document.getElementById(`p${p}-points`);
+  el.innerText = ptsLabel(game.scores[p]);
+  if (bumpP === p) { el.classList.add('bump'); setTimeout(() => el.classList.remove('bump'), 220); }
+ });
+}
+function formatTime(totalSecs) {
+ const m = Math.floor(totalSecs / 60), s = totalSecs % 60;
+ return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+}
+function updateClock(secsLeft) {
+ const s = Math.max(0, Math.ceil(secsLeft));
+ document.getElementById('center-timer-text').innerText = formatTime(s);
+ document.getElementById('clock-box').classList.toggle('low', s <= 30 && game.roundActive);
+}
 
 // --- CORE QUESTION GENERATION ---
 function generateQuestion() {
  let stroke = "", ans = "";
  let choice = config.pool[Math.floor(Math.random() * config.pool.length)];
  let numType = config.numbers[Math.floor(Math.random() * config.numbers.length)];
+ const tricks = ['sq5','div5','mul2','rep11','sqtens','m11carry','teenmul','muleven5'];
  let max = config.level * 6 + 5; // Level 7: 47
  if (choice === 'sq5') {
- let t = Math.floor(Math.random() * 9) + 1; let n = parseInt(t.toString() + "5");
- stroke = `${n} \\times ${n} = ?`; ans = (n * n).toString();
+  let t = Math.floor(Math.random() * 9) + 1; let n = t * 10 + 5;
+  stroke = `${n} \\times ${n} = ?`; ans = (n * n).toString();
  } else if (choice === 'div5') {
- let factor = Math.floor(Math.random() * 200) + 21; let dividend = 5 * factor;
- stroke = `${dividend} \\div 5 = ?`; ans = factor.toString();
+  let factor = Math.floor(Math.random() * 200) + 21; let dividend = 5 * factor;
+  stroke = `${dividend} \\div 5 = ?`; ans = factor.toString();
  } else if (choice === 'mul2') {
- let n = Math.floor(Math.random() * 800) + 211;
- stroke = (Math.random() < 0.5) ? `${n} \\times 2 = ?` : `2 \\times ${n} = ?`; ans = (n * 2).toString();
+  let n = Math.floor(Math.random() * 800) + 211;
+  stroke = (Math.random() < 0.5) ? `${n} \\times 2 = ?` : `2 \\times ${n} = ?`; ans = (n * 2).toString();
  } else if (choice === 'rep11') {
- let digit = Math.floor(Math.random() * 8) + 2; let mult11 = (Math.floor(Math.random() * 8) + 2) * 11;
- stroke = (Math.random() < 0.5) ? `${digit} \\times ${mult11} = ?` : `${mult11} \\times ${digit} = ?`; ans = (digit * mult11).toString();
+  let digit = Math.floor(Math.random() * 8) + 2; let mult11 = (Math.floor(Math.random() * 8) + 2) * 11;
+  stroke = (Math.random() < 0.5) ? `${digit} \\times ${mult11} = ?` : `${mult11} \\times ${digit} = ?`; ans = (digit * mult11).toString();
  } else if (choice === 'sqtens') {
- let tens = Math.floor(Math.random() * 8) + 1; let o1 = Math.floor(Math.random() * 9) + 1; let o2 = 10 - o1;
- let n1 = tens * 10 + o1; let n2 = tens * 10 + o2;
- stroke = `${n1} \\times ${n2} = ?`; ans = (n1 * n2).toString();
+  let tens = Math.floor(Math.random() * 8) + 1; let o1 = Math.floor(Math.random() * 9) + 1; let o2 = 10 - o1;
+  let n1 = tens * 10 + o1; let n2 = tens * 10 + o2;
+  stroke = `${n1} \\times ${n2} = ?`; ans = (n1 * n2).toString();
  } else if (choice === 'm11carry') {
- let n = Math.floor(Math.random() * 70) + 29;
- stroke = `${n} \\times 11 = ?`; ans = (n * 11).toString();
+  let n = Math.floor(Math.random() * 70) + 29;
+  stroke = `${n} \\times 11 = ?`; ans = (n * 11).toString();
  } else if (choice === 'teenmul') {
- let n1 = Math.floor(Math.random() * 8) + 11; let n2 = Math.floor(Math.random() * 8) + 11;
- stroke = `${n1} \\times ${n2} = ?`; ans = (n1 * n2).toString();
+  let n1 = Math.floor(Math.random() * 8) + 11; let n2 = Math.floor(Math.random() * 8) + 11;
+  stroke = `${n1} \\times ${n2} = ?`; ans = (n1 * n2).toString();
  } else if (choice === 'muleven5') {
- let minRange = 5; let maxRange = 499;
- let halfNum = Math.floor(Math.random() * (maxRange - minRange + 1)) + minRange;
- let n = halfNum * 2;
- stroke = (Math.random() < 0.5) ? `${n} \\times 5 = ?` : `5 \\times ${n} = ?`; ans = (n * 5).toString();
+  let halfNum = Math.floor(Math.random() * 495) + 5;
+  let n = halfNum * 2;
+  stroke = (Math.random() < 0.5) ? `${n} \\times 5 = ?` : `5 \\times ${n} = ?`; ans = (n * 5).toString();
  } else {
- if (choice === 'pemdas') {
- if (numType === 'integer') {
- const wrap = (val) => val < 0 ? `(${val})` : val;
- let v1 = (Math.floor(Math.random() * 15) + 2) * (Math.random() < 0.5 ? 1 : -1);
- let v2 = (Math.floor(Math.random() * 10) + 2) * (Math.random() < 0.5 ? 1 : -1);
- let v3 = (Math.floor(Math.random() * 15) + 1) * (Math.random() < 0.5 ? 1 : -1);
- stroke = `${v1} \\times ${wrap(v2)} + ${wrap(v3)} = ?`;
- ans = (v1 * v2 + v3).toString();
- } else {
- let n1 = Math.floor(Math.random() * 6) + 3; let n2 = Math.floor(Math.random() * 5) + 3; let n3 = Math.floor(Math.random() * 25) + 5;
- stroke = `${n1} \\times ${n2} + ${n3} = ?`; ans = (n1 * n2 + n3).toString();
+  if (choice === 'pemdas') {
+   if (numType === 'integer') {
+    const wrap = (val) => val < 0 ? `(${val})` : val;
+    let v1 = (Math.floor(Math.random() * 15) + 2) * (Math.random() < 0.5 ? 1 : -1);
+    let v2 = (Math.floor(Math.random() * 10) + 2) * (Math.random() < 0.5 ? 1 : -1);
+    let v3 = (Math.floor(Math.random() * 15) + 1) * (Math.random() < 0.5 ? 1 : -1);
+    stroke = `${v1} \\times ${wrap(v2)} + ${wrap(v3)} = ?`;
+    ans = (v1 * v2 + v3).toString();
+   } else {
+    numType = 'whole';
+    let n1 = Math.floor(Math.random() * 6) + 3; let n2 = Math.floor(Math.random() * 5) + 3; let n3 = Math.floor(Math.random() * 25) + 5;
+    stroke = `${n1} \\times ${n2} + ${n3} = ?`; ans = (n1 * n2 + n3).toString();
+   }
+  } else if (choice === 'pow') {
+   if (numType === 'decimal') {
+    let baseChoices = [0.2, 0.3, 0.4, 0.5, 0.6, 1.1, 1.2, 1.5];
+    let base = baseChoices[Math.floor(Math.random() * baseChoices.length)];
+    let exp = Math.random() < 0.7 ? 2 : 3;
+    stroke = `${base}^{${exp}} = ?`;
+    ans = (Math.round(Math.pow(base, exp) * 1000) / 1000).toString();
+   } else if (numType === 'fraction') {
+    let d = Math.floor(Math.random() * 4) + 2; let n = Math.floor(Math.random() * (d - 1)) + 1;
+    let exp = Math.random() < 0.7 ? 2 : 3;
+    stroke = `\\left(\\frac{${n}}{${d}}\\right)^{${exp}} = ?`;
+    let finalN = Math.pow(n, exp); let finalD = Math.pow(d, exp); let g = gcd(finalN, finalD);
+    ans = `${finalN / g}/${finalD / g}`;
+   } else if (numType === 'integer') {
+    const wrap = (val) => val < 0 ? `(${val})` : val;
+    let base = (Math.floor(Math.random() * 8) + 2) * (Math.random() < 0.5 ? 1 : -1);
+    let exp = Math.random() < 0.7 ? 2 : 3;
+    stroke = `${wrap(base)}^{${exp}} = ?`;
+    ans = Math.pow(base, exp).toString();
+   } else {
+    numType = 'whole';
+    let base = Math.floor(Math.random() * 5) + 2; let exp = Math.floor(Math.random() * 2) + 2;
+    stroke = `${base}^{${exp}} = ?`; ans = Math.pow(base, exp).toString();
+   }
+  } else if (numType === 'decimal') {
+   let d1 = (Math.floor(Math.random() * max) + 25) / 10; let d2 = (Math.floor(Math.random() * max) + 25) / 10;
+   if (choice === 'add') { stroke = `${d1} + ${d2} = ?`; ans = (Math.round((d1 + d2) * 10) / 10).toString(); }
+   else if (choice === 'sub') { if (d1 < d2) [d1, d2] = [d2, d1]; stroke = `${d1} - ${d2} = ?`; ans = (Math.round((d1 - d2) * 10) / 10).toString(); }
+   else if (choice === 'div') { let base = Math.floor(Math.random() * 6) + 2; stroke = `${Math.round(base * d2 * 10) / 10} \\div ${base} = ?`; ans = d2.toString(); }
+   else { let w = Math.floor(Math.random() * 6) + 2; stroke = `${w} \\times ${d2} = ?`; ans = (Math.round(w * d2 * 10) / 10).toString(); }
+  } else if (numType === 'fraction') {
+   let denom1, denom2, top1, top2, finalNum, finalDen;
+   while (true) {
+    denom1 = Math.floor(Math.random() * 5) + 2; denom2 = Math.floor(Math.random() * 5) + 2;
+    top1 = Math.floor(Math.random() * (denom1 - 1)) + 1; top2 = Math.floor(Math.random() * (denom2 - 1)) + 1;
+    if ((choice === 'add' || choice === 'sub') && denom1 === denom2) continue;
+    if (choice === 'sub') { finalNum = (top1 * denom2) - (top2 * denom1); finalDen = denom1 * denom2; if (finalNum <= 0) continue; }
+    else if (choice === 'mul') { finalNum = top1 * top2; finalDen = denom1 * denom2; }
+    else if (choice === 'div') { finalNum = top1 * denom2; finalDen = denom1 * top2; }
+    else { finalNum = (top1 * denom2) + (top2 * denom1); finalDen = denom1 * denom2; }
+    if (finalNum % finalDen === 0) continue;
+    break;
+   }
+   let g = gcd(finalNum, finalDen);
+   ans = `${finalNum / g}/${finalDen / g}`;
+   let opSymbol = "+"; if (choice === 'sub') opSymbol = "-"; else if (choice === 'mul') opSymbol = "\\times"; else if (choice === 'div') opSymbol = "\\div";
+   stroke = `\\frac{${top1}}{${denom1}} ${opSymbol} \\frac{${top2}}{${denom2}} = ?`;
+  } else if (numType === 'integer') {
+   const wrap = (val) => val < 0 ? `(${val})` : val;
+   let v1 = (Math.floor(Math.random() * 20) + 2) * (Math.random() < 0.5 ? 1 : -1);
+   let v2 = (Math.floor(Math.random() * 15) + 2) * (Math.random() < 0.5 ? 1 : -1);
+   if (choice === 'add') { stroke = `${v1} + ${wrap(v2)} = ?`; ans = (v1 + v2).toString(); }
+   else if (choice === 'sub') { stroke = `${v1} - ${wrap(v2)} = ?`; ans = (v1 - v2).toString(); }
+   else if (choice === 'div') { let prod = v1 * v2; stroke = `${prod} \\div ${wrap(v1)} = ?`; ans = v2.toString(); }
+   else { stroke = `${v1} \\times ${wrap(v2)} = ?`; ans = (v1 * v2).toString(); }
+  } else if (numType === 'percent') {
+   let p = [10, 20, 25, 50, 75][Math.floor(Math.random() * 5)]; let base = (Math.floor(Math.random() * 6) + 1) * 20;
+   stroke = `${p}\\% \\text{ of } ${base} = ?`; ans = (p * base / 100).toString();
+  } else {
+   let v1 = Math.floor(Math.random() * max) + 40; let v2 = Math.floor(Math.random() * max) + 10;
+   if (choice === 'add') { stroke = `${v1} + ${v2} = ?`; ans = (v1 + v2).toString(); }
+   else if (choice === 'sub') { if (v1 < v2) [v1, v2] = [v2, v1]; stroke = `${v1} - ${v2} = ?`; ans = (v1 - v2).toString(); }
+   else if (choice === 'div') { let prod = v1 * v2; stroke = `${prod} \\div ${v1} = ?`; ans = v2.toString(); }
+   else { stroke = `${v1} \\times ${v2} = ?`; ans = (v1 * v2).toString(); }
+  }
  }
- } else if (choice === 'pow') {
- if (numType === 'decimal') {
- let baseChoices = [0.2, 0.3, 0.4, 0.5, 0.6, 1.1, 1.2, 1.5];
- let base = baseChoices[Math.floor(Math.random() * baseChoices.length)];
- let exp = Math.random() < 0.7 ? 2 : 3;
- stroke = `${base}^{${exp}} = ?`;
- ans = (Math.round(Math.pow(base, exp) * 1000) / 1000).toString();
- } else if (numType === 'fraction') {
- let d = Math.floor(Math.random() * 4) + 2; let n = Math.floor(Math.random() * (d - 1)) + 1;
- let exp = Math.random() < 0.7 ? 2 : 3;
- stroke = `\\left(\\frac{${n}}{${d}}\\right)^{${exp}} = ?`;
- let finalN = Math.pow(n, exp); let finalD = Math.pow(d, exp); let g = gcd(finalN, finalD);
- ans = `${finalN / g}/${finalD / g}`;
- } else if (numType === 'integer') {
- const wrap = (val) => val < 0 ? `(${val})` : val;
- let base = (Math.floor(Math.random() * 8) + 2) * (Math.random() < 0.5 ? 1 : -1);
- let exp = Math.random() < 0.7 ? 2 : 3;
- stroke = `${wrap(base)}^{${exp}} = ?`;
- ans = Math.pow(base, exp).toString();
- } else {
- let base = Math.floor(Math.random() * 5) + 2; let exp = Math.floor(Math.random() * 2) + 2;
- stroke = `${base}^{${exp}} = ?`; ans = Math.pow(base, exp).toString();
- }
- } else if (numType === 'decimal') {
- let d1 = (Math.floor(Math.random() * max) + 25) / 10; let d2 = (Math.floor(Math.random() * max) + 25) / 10;
- if (choice === 'add') { stroke = `${d1} + ${d2} = ?`; ans = (Math.round((d1 + d2) * 10) / 10).toString(); }
- else if (choice === 'sub') { if (d1 < d2) [d1, d2] = [d2, d1]; stroke = `${d1} - ${d2} = ?`; ans = (Math.round((d1 - d2) * 10) / 10).toString(); }
- else if (choice === 'div') { let base = (Math.floor(Math.random() * 6) + 2); stroke = `${(Math.round(base * d2 * 10) / 10)} \\div ${base} = ?`; ans = d2.toString(); }
- else { let w = Math.floor(Math.random() * 6) + 2; stroke = `${w} \\times ${d2} = ?`; ans = (Math.round((w * d2) * 10) / 10).toString(); }
- } else if (numType === 'fraction') {
- let denom1, denom2, top1, top2, finalNum, finalDen;
- while (true) {
- denom1 = Math.floor(Math.random() * 5) + 2; denom2 = Math.floor(Math.random() * 5) + 2;
- top1 = Math.floor(Math.random() * (denom1 - 1)) + 1; top2 = Math.floor(Math.random() * (denom2 - 1)) + 1;
- if ((choice === 'add' || choice === 'sub') && denom1 === denom2) continue;
- if (choice === 'sub') { finalNum = (top1 * denom2) - (top2 * denom1); finalDen = denom1 * denom2; if (finalNum <= 0) continue; }
- else if (choice === 'mul') { finalNum = top1 * top2; finalDen = denom1 * denom2; }
- else if (choice === 'div') { finalNum = top1 * denom2; finalDen = denom1 * top2; }
- else { finalNum = (top1 * denom2) + (top2 * denom1); finalDen = denom1 * denom2; }
- if (finalNum % finalDen === 0) continue;
- break;
- }
- let a_gcd = finalNum, b_gcd = finalDen; while (b_gcd !== 0) { let t = b_gcd; b_gcd = a_gcd % b_gcd; a_gcd = t; }
- let reducedNum = finalNum / a_gcd; let reducedDen = finalDen / a_gcd;
- ans = `${reducedNum}/${reducedDen}`;
- let opSymbol = "+"; if (choice === 'sub') opSymbol = "-"; else if (choice === 'mul') opSymbol = "\\times"; else if (choice === 'div') opSymbol = "\\div";
- stroke = `\\frac{${top1}}{${denom1}} ${opSymbol} \\frac{${top2}}{${denom2}} = ?`;
- let wrongChoices = [];
- while (wrongChoices.length < 3) {
- let offset = Math.floor(Math.random() * 7) - 3; if (offset === 0) continue;
- let fakeNum = reducedNum + offset; let fakeDen = reducedDen;
- if (Math.random() > 0.5) { fakeDen = reducedDen + (Math.random() > 0.5 ? 1 : -1); if (fakeDen <= 1) fakeDen = reducedDen; }
- if (fakeNum <= 0) continue;
- let wa = fakeNum, wb = fakeDen; while (wb !== 0) { let t = wb; wb = wa % wb; wa = t; }
- let finalFakeNum = fakeNum / wa; let finalFakeDen = fakeDen / wa;
- let fakeStr = finalFakeDen === 1 ? `${finalFakeNum}` : `${finalFakeNum}/${finalFakeDen}`;
- if (fakeStr !== ans && !wrongChoices.includes(fakeStr)) wrongChoices.push(fakeStr);
- }
- game.currentChoices = [ans, ...wrongChoices];
- } else if (numType === 'integer') {
- const wrap = (val) => val < 0 ? `(${val})` : val;
- let v1 = (Math.floor(Math.random() * 20) + 2) * (Math.random() < 0.5 ? 1 : -1);
- let v2 = (Math.floor(Math.random() * 15) + 2) * (Math.random() < 0.5 ? 1 : -1);
- let v3 = (Math.floor(Math.random() * 10) + 1) * (Math.random() < 0.5 ? 1 : -1);
- if (choice === 'add') { stroke = `${v1} + ${wrap(v2)} = ?`; ans = (v1 + v2).toString(); }
- else if (choice === 'sub') { stroke = `${v1} - ${wrap(v2)} = ?`; ans = (v1 - v2).toString(); }
- else if (choice === 'mul') { stroke = `${v1} \\times ${wrap(v2)} = ?`; ans = (v1 * v2).toString(); }
- else if (choice === 'div') { let prod = v1 * v2; stroke = `${wrap(prod)} \\div ${wrap(v1)} = ?`; ans = v2.toString(); }
- else if (choice === 'pow') { let base = (Math.floor(Math.random() * 8) + 2) * (Math.random() < 0.5 ? 1 : -1); let exp = Math.random() < 0.7 ? 2 : 3; stroke = `${wrap(base)}^{${exp}} = ?`; ans = Math.pow(base, exp).toString(); }
- else { stroke = `${v1} \\times ${wrap(v2)} + ${wrap(v3)} = ?`; ans = (v1 * v2 + v3).toString(); }
- } else if (numType === 'percent') {
- let p = [10, 20, 25, 50, 75][Math.floor(Math.random() * 5)]; let base = (Math.floor(Math.random() * 6) + 1) * 20;
- stroke = `${p}\\% \\text{ of } ${base} = ?`; ans = ((p / 100) * base).toString();
- } else {
- let v1 = Math.floor(Math.random() * max) + 40; let v2 = Math.floor(Math.random() * max) + 10;
- if (choice === 'add') { stroke = `${v1} + ${v2} = ?`; ans = (v1 + v2).toString(); }
- else if (choice === 'sub') { if (v1 < v2) [v1, v2] = [v2, v1]; stroke = `${v1} - ${v2} = ?`; ans = (v1 - v2).toString(); }
- else if (choice === 'div') { let prod = v1 * v2; stroke = `${prod} \\div ${v1} = ?`; ans = v2.toString(); }
- else { stroke = `${v1} \\times ${v2} = ?`; ans = (v1 * v2).toString(); }
- }
- }
- const dotBtn1 = document.getElementById('p1-key-dot'); const dotBtn2 = document.getElementById('p2-key-dot');
- if (numType === 'integer') {
- if (dotBtn1) { dotBtn1.innerText = '-'; dotBtn1.setAttribute('onclick', "pressKey(1,'-')"); }
- if (dotBtn2) { dotBtn2.innerText = '-'; dotBtn2.setAttribute('onclick', "pressKey(2,'-')"); }
- } else {
- if (dotBtn1) { dotBtn1.innerText = '.'; dotBtn1.setAttribute('onclick', "pressKey(1,'.')"); }
- if (dotBtn2) { dotBtn2.innerText = '.'; dotBtn2.setAttribute('onclick', "pressKey(2,'.')"); }
- }
+ // Keypad: show "−" key instead of "." whenever the answer may be negative
+ const needsMinus = !tricks.includes(choice) && numType === 'integer';
+ [1, 2].forEach(p => {
+  const dot = document.getElementById(`p${p}-key-dot`);
+  if (!dot) return;
+  dot.innerText = needsMinus ? '−' : '.';
+  dot.setAttribute('onclick', needsMinus ? `pressKey(${p},'-')` : `pressKey(${p},'.')`);
+ });
  game.ans = ans; game.p1In = ""; game.p2In = "";
- const b1 = document.getElementById('p1-formula-box'); const b2 = document.getElementById('p2-formula-box');
- if (b1) b1.innerText = ""; if (b2) b2.innerText = "";
- katex.render(stroke, b1); katex.render(stroke, b2);
+ renderMath(stroke, document.getElementById('p1-formula-box'));
+ renderMath(stroke, document.getElementById('p2-formula-box'));
  if (config.input === 'mcq') setupMcq(ans);
 }
 
-// --- DYNAMIC MULTIPLE CHOICE GENERATION Matrix ---
+// --- MULTIPLE CHOICE GENERATION ---
 function setupMcq(ans) {
  let opts = [ans];
- let isFrac = ans.includes('/');
- let isDec = ans.includes('.') && !isFrac;
- let safetyCounter = 0;
-
- while(opts.length < 4 && safetyCounter < 100) {
- safetyCounter++;
- let offsetRange = 15;
- let v = "";
-
- if (isFrac) {
- let parts = ans.split('/');
- let trueNum = parseInt(parts[0]);
- let trueDen = parseInt(parts[1]);
- let offset = Math.floor(Math.random() * 5) - 2;
- if (offset === 0) offset = Math.random() < 0.5 ? 1 : -1;
- let fakeNum = Math.max(1, trueNum + offset);
- let fakeDen = trueDen;
- if (Math.random() < 0.3) {
- let denOffset = Math.floor(Math.random() * 3) - 1;
- fakeDen = Math.max(2, trueDen + denOffset);
+ const isFrac = ans.includes('/');
+ const isDec = ans.includes('.') && !isFrac;
+ const ansNum = parseFloat(ans);
+ const places = isDec ? ans.split('.')[1].length : 0;
+ let safety = 0;
+ while (opts.length < 4 && safety < 200) {
+  safety++;
+  let v = "";
+  if (isFrac) {
+   let [tn, td] = ans.split('/').map(Number);
+   let offset = Math.floor(Math.random() * 5) - 2; if (offset === 0) offset = Math.random() < 0.5 ? 1 : -1;
+   let fakeNum = Math.max(1, tn + offset), fakeDen = td;
+   if (Math.random() < 0.3) fakeDen = Math.max(2, td + Math.floor(Math.random() * 3) - 1);
+   let g = gcd(fakeNum, fakeDen);
+   v = (fakeDen / g === 1) ? `${fakeNum / g}` : `${fakeNum / g}/${fakeDen / g}`;
+  } else if (isDec) {
+   const step = Math.pow(10, -places);
+   let k = Math.floor(Math.random() * 15) + 1;
+   if (places >= 2 && Math.random() < 0.5) k = (Math.floor(Math.random() * 9) + 1) * 10;
+   const cand = ansNum + (Math.random() < 0.5 ? -1 : 1) * k * step;
+   if (cand <= 0 && ansNum > 0) continue;
+   v = parseFloat(cand.toFixed(places)).toString();
+  } else {
+   const cand = parseInt(ans, 10) + (Math.floor(Math.random() * 30) - 15);
+   if (cand < 0 && ansNum >= 0) continue;
+   v = cand.toString();
+  }
+  if (v !== "" && !opts.includes(v)) opts.push(v);
  }
- let g = gcd(fakeNum, fakeDen);
- let redFN = fakeNum / g;
- let redFD = fakeDen / g;
- v = (redFD === 1) ? redFN.toString() : `${redFN}/${redFD}`;
- } else if (isDec) {
- v = (parseFloat(ans) + (Math.floor(Math.random() * 30) - 15) / 10).toFixed(1);
- } else {
- v = (parseInt(ans) + (Math.floor(Math.random() * (offsetRange * 2)) - offsetRange)).toString();
+ let extra = 1;
+ while (opts.length < 4 && extra < 100) {
+  const fb = isFrac ? `${extra + 1}/${extra + 2}` : (Math.round((ansNum + extra) * 1000) / 1000).toString();
+  if (!opts.includes(fb)) opts.push(fb);
+  extra++;
  }
- if(!opts.includes(v) && v !== "") opts.push(v);
- }
-
- while(opts.length < 4) {
- let fallbackVal = (parseInt(ans) + opts.length + 1).toString();
- if(!opts.includes(fallbackVal)) opts.push(fallbackVal);
- }
-
- opts.sort(() => Math.random() - 0.5);
- for(let i = 0; i < 4; i++) {
- const m1 = document.getElementById(`p1-mcq-${i}`);
- const m2 = document.getElementById(`p2-mcq-${i}`);
- let displayStr = opts[i];
- if (opts[i].includes('/')) {
- let p = opts[i].split('/');
- displayStr = `\\frac{${p[0]}}{${p[1]}}`;
- }
- if(m1) {
- m1.innerHTML = "";
- katex.render(displayStr, m1, { throwOnError: false });
- m1.dataset.value = opts[i];
- }
- if(m2) {
- m2.innerHTML = "";
- katex.render(displayStr, m2, { throwOnError: false });
- m2.dataset.value = opts[i];
- }
+ for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+ for (let i = 0; i < 4; i++) {
+  let displayStr = opts[i];
+  if (opts[i].includes('/')) { const p = opts[i].split('/'); displayStr = `\\frac{${p[0]}}{${p[1]}}`; }
+  [1, 2].forEach(p => {
+   const btn = document.getElementById(`p${p}-mcq-${i}`);
+   if (btn) { renderMath(displayStr, btn); btn.dataset.value = opts[i]; }
+  });
  }
 }
 
-// --- ACTIVE TEXT CONTROLS Matrix ---
+// --- INPUT CONTROLS ---
 function pressKey(p, key) {
- if(key === 'C') {
- if(p === 1) game.p1In = game.p1In.slice(0, -1);
- else game.p2In = game.p2In.slice(0, -1);
- } else {
- if(p === 1) game.p1In += key;
- else game.p2In += key;
- }
+ if (!game.roundActive || game.locked) return;
+ const k = p === 1 ? 'p1In' : 'p2In';
+ if (key === 'C') game[k] = game[k].slice(0, -1);
+ else if (game[k].length < 10) game[k] += key;
  const prev = document.getElementById(`p${p}-preview`);
- if(prev) prev.innerText = p === 1 ? game.p1In : game.p2In;
+ if (prev) prev.innerText = game[k];
 }
 function selectMcq(p, idx) {
- const targetButton = document.getElementById(`p${p}-mcq-${idx}`);
- if (targetButton) {
- let finalVal = targetButton.dataset.value || targetButton.innerText;
- evaluate(p, finalVal);
- }
+ const btn = document.getElementById(`p${p}-mcq-${idx}`);
+ if (btn && btn.dataset.value) evaluate(p, btn.dataset.value);
 }
 function submitAnswer(p) { evaluate(p, p === 1 ? game.p1In : game.p2In); }
 
-
-// --- ENGINE MATH EVALUATION LOOP WITH SPLIT-COLOR TRANSITION BREAK (L7) ---
-function evaluate(p, str) {
- if(!game.roundActive) return; // Locks input entry loops instantly during the 1s delay
-
- if(str.trim() === game.ans.trim()) {
-     let pullSteps = 1;
-     if (game.questionAge <= 5.0) pullSteps = 3;
-     else if (game.questionAge <= 10.0) pullSteps = 2;
-
-   if (p === 1) {
-     game.modifier += pullSteps;
- } else {
-     game.modifier -= pullSteps;
- }
-
- // Selects singular or plural based on the dynamic step value
- let dynamicLabel = pullSteps === 1 ? 'step' : 'steps';
- triggerFloatingScorePop(p === 1 ? 1 : 2, `+${pullSteps} ${dynamicLabel}`);
-
-     updateVisualPosition();
-
-     if (!checkOffScreenWinCondition()) {
-         // 1. Activate the 1-second locked transition state
-         game.roundActive = false;
-
-         // 2. Fetch layout elements for visual feedback overrides
-         const b1 = document.getElementById('p1-formula-box');
-         const b2 = document.getElementById('p2-formula-box');
-         const pr1 = document.getElementById('p1-preview');
-         const pr2 = document.getElementById('p2-preview');
-
-         // Force flash formula boxes emerald green via priority overrides
-         [b1, b2].forEach(b => {
-             if (b) {
-                 b.style.setProperty('background', '#d1fae5', 'important');
-                 b.style.setProperty('border-color', '#10b981', 'important');
-                 b.style.setProperty('transform', 'scale(1.03)', 'important');
-                 b.style.setProperty('transition', 'all 0.2s ease', 'important');
-             }
-         });
-
-         // 3. Highlight the correct answer buttons across both player views
-         let flashedButtons = [];
-         let targetAns = game.ans.trim().toLowerCase();
-
-         if (config.input === 'mcq') {
-             for (let i = 0; i < 4; i++) {
-                 const m1 = document.getElementById(`p1-mcq-${i}`);
-                 const m2 = document.getElementById(`p2-mcq-${i}`);
-
-                 // Process Player 1's correct answer button layout option
-                 if (m1 && m1.dataset.value && m1.dataset.value.trim().toLowerCase() === targetAns) {
-                     if (p === 1) { // Player 1 won the speed race -> Green
-                         m1.style.setProperty('background', '#10b981', 'important');
-                         m1.style.setProperty('border-color', '#059669', 'important');
-                         m1.style.setProperty('color', '#ffffff', 'important');
-                     } else {       // Player 1 was too slow to match -> Amber
-                         m1.style.setProperty('background', '#fef3c7', 'important');
-                         m1.style.setProperty('border-color', '#f59e0b', 'important');
-                         m1.style.setProperty('color', '#1e293b', 'important');
-                     }
-                     m1.style.setProperty('transform', 'scale(1.02)', 'important');
-                     flashedButtons.push(m1);
-                 }
-
-                 // Process Player 2's correct answer button layout option
-                 if (m2 && m2.dataset.value && m2.dataset.value.trim().toLowerCase() === targetAns) {
-                     if (p === 2) { // Player 2 won the speed race -> Green
-                         m2.style.setProperty('background', '#10b981', 'important');
-                         m2.style.setProperty('border-color', '#059669', 'important');
-                         m2.style.setProperty('color', '#ffffff', 'important');
-                     } else {       // Player 2 was too slow to match -> Amber
-                         m2.style.setProperty('background', '#fef3c7', 'important');
-                         m2.style.setProperty('border-color', '#f59e0b', 'important');
-                         m2.style.setProperty('color', '#1e293b', 'important');
-                     }
-                     m2.style.setProperty('transform', 'scale(1.02)', 'important');
-                     flashedButtons.push(m2);
-                 }
-             }
-         } else {
-             // Keypad Preview mode split layout highlighting configurations
-             if (pr1) {
-                 pr1.innerText = game.ans;
-                 pr1.style.setProperty('background', p === 1 ? '#d1fae5' : '#fef3c7', 'important');
-                 pr1.style.setProperty('border-color', p === 1 ? '#10b981' : '#f59e0b', 'important');
-                 pr1.style.setProperty('color', p === 1 ? '#065f46' : '#92400e', 'important');
-             }
-             if (pr2) {
-                 pr2.innerText = game.ans;
-                 pr2.style.setProperty('background', p === 2 ? '#d1fae5' : '#fef3c7', 'important');
-                 pr2.style.setProperty('border-color', p === 2 ? '#10b981' : '#f59e0b', 'important');
-                 pr2.style.setProperty('color', p === 2 ? '#065f46' : '#92400e', 'important');
-             }
-         }
-
-         // 4. Freeze display parameters for exactly 1 second (1000ms)
-         setTimeout(() => {
-             // Cleanly reset main formula blocks
-             [b1, b2].forEach(b => {
-                 if (b) {
-                     b.style.setProperty('background', '#f8fafc', '');
-                     b.style.setProperty('border-color', '#e2e8f0', '');
-                     b.style.setProperty('transform', 'scale(1)', '');
-                 }
-             });
-
-             // Clean style parameters for correct multiple choice buttons
-             flashedButtons.forEach(btn => {
-                 if (btn) {
-                     btn.style.setProperty('background', '#f8fafc', '');
-                     btn.style.setProperty('border-color', '#cbd5e1', '');
-                     btn.style.setProperty('color', '#1e293b', '');
-                     btn.style.setProperty('transform', 'scale(1)', '');
-                 }
-             });
-
-             // Wipes preview entries back to defaults
-             [pr1, pr2].forEach(pr => {
-                 if (pr) {
-                     pr.innerText = "";
-                     pr.style.setProperty('background', '#ffffff', '');
-                     pr.style.setProperty('border-color', '#cbd5e1', '');
-                     pr.style.setProperty('color', '#1e293b', '');
-                 }
-             });
-
-             // Core parameter rotation cycles
-             game.questionAge = 0;
-             generateQuestion();
-             game.p1In = "";
-             game.p2In = "";
-
-             // Reactivate player controller states
-             game.roundActive = true;
-         }, 1000);
-     }
- } else {
-     // Penalty loops for submitting incorrect values
-     if(p === 1) {
-         game.modifier = Math.max(-35, game.modifier - 1); game.p1In = "";
-         const pr = document.getElementById('p1-preview'); if(pr) pr.innerText = "";
-         triggerFloatingScorePop(1, `-1 step`);
-     } else {
-         game.modifier = Math.min(35, game.modifier + 1); game.p2In = "";
-         const pr = document.getElementById('p2-preview'); if(pr) pr.innerText = "";
-         triggerFloatingScorePop(2, `-1 step`);
-     }
-     updateVisualPosition();
-     checkOffScreenWinCondition();
- }
+function isCorrect(str) {
+ const a = game.ans.trim(), s = str.trim().replace('−', '-');
+ if (s === a) return true;
+ const numRe = /^-?(\d+\.?\d*|\.\d+)$/;
+ if (!a.includes('/') && numRe.test(s) && numRe.test(a)) return Math.abs(parseFloat(s) - parseFloat(a)) < 1e-9;
+ return false;
 }
 
-
-
-function triggerFloatingScorePop(p, txt) {
- const parent = document.getElementById('game-screen'); if(!parent) return;
- const pop = document.createElement('div'); pop.className = `floating-score-pop pop-p${p}`;
+function triggerFloatingScorePop(p, txt, low) {
+ const parent = document.getElementById('game-screen'); if (!parent) return;
+ const pop = document.createElement('div');
+ pop.className = `floating-score-pop pop-p${p}${low ? ' low' : ''}`;
  pop.innerText = txt;
- parent.appendChild(pop); setTimeout(() => pop.remove(), 1200);
+ parent.appendChild(pop); setTimeout(() => pop.remove(), low ? 2200 : 1200);
+}
+
+function clearFlashes() {
+ document.querySelectorAll('.flash, .ans-win, .ans-slow').forEach(el => el.classList.remove('flash', 'ans-win', 'ans-slow'));
+}
+
+function nextQuestion() {
+ clearFlashes();
+ game.questionAge = 0;
+ generateQuestion();
+ ['p1-preview', 'p2-preview'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = ""; });
+}
+
+// --- ANSWER EVALUATION ---
+function evaluate(p, str) {
+ if (!game.roundActive || game.locked) return;
+ if (!str || !str.trim()) return; // empty submit is ignored
+ if (isCorrect(str)) {
+  let pullSteps = 1;
+  if (game.questionAge <= 5.0) pullSteps = 3;
+  else if (game.questionAge <= 10.0) pullSteps = 2;
+  game.modifier += (p === 1 ? pullSteps : -pullSteps);
+  game.scores[p] += pullSteps * 10;
+  updateScoreboard(p);
+  triggerFloatingScorePop(p, `+${ptsLabel(pullSteps * 10)}`);
+  updateVisualPosition();
+  if (checkOffScreenWinCondition()) return;
+
+  // 1-second freeze showing the correct answer
+  game.locked = true;
+  document.getElementById('p1-formula-box').classList.add('flash');
+  document.getElementById('p2-formula-box').classList.add('flash');
+  if (config.input === 'mcq') {
+   const target = game.ans.trim();
+   [1, 2].forEach(pl => {
+    for (let i = 0; i < 4; i++) {
+     const b = document.getElementById(`p${pl}-mcq-${i}`);
+     if (b && b.dataset.value === target) b.classList.add(pl === p ? 'ans-win' : 'ans-slow');
+    }
+   });
+  } else {
+   [1, 2].forEach(pl => {
+    const pr = document.getElementById(`p${pl}-preview`);
+    if (pr) { pr.innerText = game.ans; pr.classList.add(pl === p ? 'ans-win' : 'ans-slow'); }
+   });
+  }
+  game.transitionTimer = setTimeout(() => {
+   if (!game.roundActive) return;
+   nextQuestion();
+   game.locked = false;
+  }, 1000);
+ } else {
+  // Wrong answer: −10 points and the rope slides one step toward the opponent
+  if (p === 1) { game.modifier = Math.max(-35, game.modifier - 1); game.p1In = ""; }
+  else { game.modifier = Math.min(35, game.modifier + 1); game.p2In = ""; }
+  const pr = document.getElementById(`p${p}-preview`); if (pr) pr.innerText = "";
+  game.scores[p] = Math.max(0, game.scores[p] - 10);
+  updateScoreboard(p);
+  triggerFloatingScorePop(p, `−10 points`);
+  updateVisualPosition();
+  checkOffScreenWinCondition();
+ }
 }
 
 function updateVisualPosition() {
  const video = document.getElementById('arena-video'); if (!video) return;
- // Tight -12px movement per step configuration
- const displacement = game.modifier * -12;
- const clamped = Math.max(-700, Math.min(700, displacement));
- video.style.transform = `translateX(${clamped}px)`;
- video.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+ const wrap = document.querySelector('.arena-wrapper');
+ const w = (wrap && wrap.clientWidth) ? wrap.clientWidth : 600;
+ const perStep = (w * 0.45) / KO_STEPS; // knockout = ~45% of the arena width
+ const m = Math.max(-KO_STEPS, Math.min(KO_STEPS, game.modifier));
+ video.style.transform = `translateX(${-m * perStep}px)`;
 }
 
 function checkOffScreenWinCondition() {
- // Maintained 30 steps target line
- const absoluteStepLimit = 30;
- if (game.modifier >= absoluteStepLimit) { resolveRoundVictory(1); return true; }
- else if (game.modifier <= -absoluteStepLimit) { resolveRoundVictory(2); return true; }
+ if (game.modifier >= KO_STEPS) { handleKnockout(1); return true; }
+ if (game.modifier <= -KO_STEPS) { handleKnockout(2); return true; }
  return false;
 }
 
+// --- KNOCKOUT: +50 / −50, rope back to the center, round continues ---
+function ordinal(n) { const v = n % 100; return n + ((v >= 11 && v <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')); }
+function koCountText(n) { return `${n} knockdown${n === 1 ? '' : 's'}`; }
 
-
-function checkOffScreenWinCondition() {
- // Increased from 10 to 30 steps for a longer match
- const absoluteStepLimit = 30;
- if (game.modifier >= absoluteStepLimit) { resolveRoundVictory(1); return true; }
- else if (game.modifier <= -absoluteStepLimit) { resolveRoundVictory(2); return true; }
- return false;
+function handleKnockout(w) {
+ const l = 3 - w;
+ const names = { 1: config.p1Name, 2: config.p2Name };
+ game.kos[w]++;
+ const total = game.kos[1] + game.kos[2];
+ game.scores[w] += 50;
+ const before = game.scores[l];
+ game.scores[l] = Math.max(0, before - 50);
+ updateScoreboard(w);
+ triggerFloatingScorePop(w, 'KO! +50', true);
+ if (before > 0) triggerFloatingScorePop(l, `−${before - game.scores[l]}`, true);
+ game.locked = true; game.paused = true;   // freeze input and the clock for 2 s
+ clearTimeout(game.transitionTimer); clearTimeout(game.overtimeTimer);
+ clearFlashes(); hideOverlay();
+ // Big growing banner in the knocking team's colour
+ const banner = document.getElementById('ko-banner');
+ document.getElementById('ko-title').innerText = `🥊 ${ordinal(total).toUpperCase()} KNOCKDOWN!`;
+ document.getElementById('ko-line').innerText = `${names[w]} knocked down ${names[l]}  (+50 / −50)`;
+ banner.className = `p${w}`;
+ const box = banner.querySelector('.ko-box');
+ box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';   // restart animation
+ game.transitionTimer = setTimeout(() => {
+  banner.classList.add('hidden');
+  game.paused = false;
+  if (!game.roundActive) return;
+  game.modifier = 0;
+  updateVisualPosition();
+  nextQuestion();
+  game.locked = false;
+ }, 2000);
 }
 
+function showOverlay(title, sub, withButton) {
+ document.getElementById('ov-title').innerText = title;
+ document.getElementById('ov-sub').innerText = sub;
+ document.getElementById('ov-btn').classList.toggle('hidden', !withButton);
+ document.getElementById('round-overlay').classList.remove('hidden');
+}
+function hideOverlay() { document.getElementById('round-overlay').classList.add('hidden'); }
 
-// --- TOURNAMENT CLOSURE CONTROLLER ---
-function resolveRoundVictory(winnerIndex) {
- const bgAudio = document.getElementById('tournament-bg-audio'); if (bgAudio) { bgAudio.pause(); bgAudio.currentTime = 0; }
- const clapTrack = document.getElementById('tournament-applause-audio');
- if (clapTrack) {
- clapTrack.currentTime = 0; let loops = 1;
- clapTrack.onended = function() { if (loops < 2) { loops++; clapTrack.currentTime = 0; clapTrack.play().catch(e=>{}); } };
- clapTrack.play().catch(e=>{});
+// --- TIME UP: tie → +1 minute overtime, otherwise the round ends ---
+function onTimeUp() {
+ if (game.scores[1] === game.scores[2]) {
+  config.roundSeconds += 60;
+  game.overtime++;
+  triggerFloatingScorePop(1, '+1:00', true);
+  triggerFloatingScorePop(2, '+1:00', true);
+  if (!game.locked) {
+   showOverlay(`⏰ Tie at ${ptsLabel(game.scores[1])}!`, 'Overtime: +1 minute added to the clock.', false);
+   clearTimeout(game.overtimeTimer);
+   game.overtimeTimer = setTimeout(() => { if (game.roundActive && !game.locked) hideOverlay(); }, 2500);
+  }
+  return;
  }
- clearInterval(game.interval); game.roundActive = false;
- const matchDivider = document.getElementById('center-line-marker'); if(matchDivider) matchDivider.style.setProperty('display', 'none', 'important');
- const video = document.getElementById('arena-video');
- let totalSecs = Math.round(game.time); let m = Math.floor(totalSecs / 60); let s = totalSecs % 60;
- let timingString = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
- let msg = winnerIndex === 1 ? `${config.p1Name} Wins This Round!` : `${config.p2Name} Wins This Round!`;
-
- if (winnerIndex === 1) { tournament.p1RoundsWon++; }
- else { tournament.p2RoundsWon++; }
-
- switchVideoState(winnerIndex === 1 ? 'blueWin' : 'redWin'); if(video) video.style.transform = 'translateX(0px)';
- document.getElementById('win-announcement').innerText = msg;
- setTimeout(() => {
- if(matchDivider) matchDivider.style.display = 'block';
- if (game.currentRound < config.totalRounds) { game.currentRound++; startMatch(); }
- else {
- let finalDeclaration = "Tournament Ended in a Draw!";
- if(tournament.p1RoundsWon > tournament.p2RoundsWon) finalDeclaration = `${config.p1Name} Wins the Tournament!`;
- else if(tournament.p2RoundsWon > tournament.p1RoundsWon) finalDeclaration = `${config.p2Name} Wins the Tournament!`;
- document.getElementById('win-announcement').innerText = finalDeclaration;
-document.getElementById('final-stats-scores').innerText = `${config.p1Name} vs ${config.p2Name}`;
- document.getElementById('final-stats-duration').innerText = timingString;
- game.currentRound = 1; showScreen('summary-screen');
- }
- }, 15000);
+ game.time = config.roundSeconds;
+ endRound();
 }
 
-// --- TICK CLOCK ENGINE ---
+// --- ROUND CLOSURE ---
+function endRound() {
+ if (!game.roundActive) return;
+ game.roundActive = false; game.locked = true;
+ clearInterval(game.interval); clearTimeout(game.transitionTimer); clearTimeout(game.overtimeTimer);
+ clearFlashes();
+ updateClock(0);
+ const names = { 1: config.p1Name, 2: config.p2Name };
+ let winner = 0;
+ if (game.scores[1] > game.scores[2]) winner = 1;
+ else if (game.scores[2] > game.scores[1]) winner = 2;
+ updateScoreboard();
+ document.getElementById('clock-box').classList.remove('low');
+
+ toggleMatchAudio('stop');
+ if (winner) {
+  const clap = document.getElementById('tournament-applause-audio');
+  if (clap) {
+   clap.currentTime = 0; let loops = 1;
+   clap.onended = function () { if (loops < 2) { loops++; clap.currentTime = 0; clap.play().catch(e => {}); } };
+   clap.play().catch(e => {});
+  }
+  document.getElementById('center-line-marker').style.display = 'none';
+  switchVideoState(winner === 1 ? 'blueWin' : 'redWin');
+  document.getElementById('arena-video').style.transform = 'translateX(0px)';
+ }
+ const otText = game.overtime ? ` (after ${game.overtime} minute${game.overtime > 1 ? 's' : ''} of overtime)` : '';
+ showOverlay(winner ? `⏰ Time's up — ${names[winner]} wins!` : `⏰ Time's up — It's a draw!`,
+  `${names[1]} ${game.scores[1]} – ${game.scores[2]} ${names[2]}${otText} · Knockdowns: ${names[1]} ${game.kos[1]}, ${names[2]} ${game.kos[2]}`, true);
+
+ // Summary screen content
+ document.getElementById('win-announcement').innerText = winner ? `🏆 ${names[winner]} won this round!` : `🤝 The round ended in a draw!`;
+ document.getElementById('win-reason').innerText = `Round time ended${otText}`;
+ document.getElementById('ko-chip-1').innerText = `🥊 ${names[1]}: ${koCountText(game.kos[1])}`;
+ document.getElementById('ko-chip-2').innerText = `🥊 ${names[2]}: ${koCountText(game.kos[2])}`;
+ const first = winner || 1, second = 3 - first;
+ document.getElementById('res-line-1').innerText = `${names[first]} earned`;
+ document.getElementById('res-pts-1').innerText = `${ptsLabel(game.scores[first])} in this round`;
+ document.getElementById('res-line-2').innerText = `${names[second]} earned`;
+ document.getElementById('res-pts-2').innerText = `${ptsLabel(game.scores[second])} in this round`;
+ document.getElementById('res-pts-1').style.color = winner ? '#10b981' : '#fbbf24';
+ document.getElementById('res-pts-2').style.color = winner ? '#f87171' : '#fbbf24';
+ document.getElementById('final-stats-duration').innerText = formatTime(Math.round(config.roundSeconds));
+
+ game.endTimer = setTimeout(showSummary, winner ? 15000 : 5000);
+}
+
+function showSummary() {
+ clearTimeout(game.endTimer);
+ document.getElementById('center-line-marker').style.display = 'block';
+ showScreen('summary-screen');
+}
+
+// --- COUNTDOWN CLOCK ENGINE ---
 function startTimer() {
  clearInterval(game.interval);
+ game.lastTick = performance.now();
  game.interval = setInterval(() => {
- if(!game.roundActive) return;
- game.time += 0.1;
- game.questionAge += 0.1;
-
- // 30-Second Rule: Automatically skip to the next question if time runs out
- if (game.questionAge >= 30.0) {
- game.questionAge = 0;
- generateQuestion();
- game.p1In = ""; game.p2In = "";
- const pr1 = document.getElementById('p1-preview');
- const pr2 = document.getElementById('p2-preview');
- if (pr1) pr1.innerText = ""; if (pr2) pr2.innerText = "";
- return;
- }
-
- let secs = Math.floor(game.time);
- let m = Math.floor(secs / 60);
- let s = secs % 60;
- const timText = document.getElementById('center-timer-text');
- if(timText) {
- timText.innerText = `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
- }
-
- // Modified Visual Track: Progress bar now matches the tighter 30-second window perfectly
- const meter = document.getElementById('global-timer');
- if(meter) {
- let targetPercentage = Math.min(100, (game.questionAge / 30) * 100);
- meter.style.width = `${targetPercentage}%`;
- }
+  const now = performance.now();
+  const dt = Math.min(1, (now - game.lastTick) / 1000);
+  game.lastTick = now;
+  if (!game.roundActive || game.paused) return; // clock frozen during knockdown banner
+  game.time += dt;
+  const remaining = config.roundSeconds - game.time;
+  if (remaining <= 0) { onTimeUp(); return; }
+  updateClock(remaining);
+  if (!game.locked) {
+   game.questionAge += dt;
+   if (game.questionAge >= QUESTION_LIMIT) nextQuestion(); // 30-second rule
+  }
+  const meter = document.getElementById('global-timer');
+  if (meter) meter.style.width = `${Math.min(100, (game.questionAge / QUESTION_LIMIT) * 100)}%`;
  }, 100);
 }
 
-
 function switchVideoState(key) {
  const v = document.getElementById('arena-video'); const s = document.getElementById('video-source');
- if(!v || !s) return;
- let url = VIDEO_ASSETS[key];
- if(s.getAttribute('src') !== url) { s.setAttribute('src', url); v.load(); v.loop = true; v.play().catch(e=>{}); }
+ if (!v || !s) return;
+ const url = VIDEO_ASSETS[key];
+ if (s.getAttribute('src') !== url) { s.setAttribute('src', url); v.load(); v.loop = true; v.play().catch(e => {}); }
 }
 
-// --- HARDWARE INTERFACE LISTENER ---
+// --- KEYBOARD (left team, keypad mode) ---
 window.addEventListener('keydown', (e) => {
- if(!document.getElementById('game-screen').classList.contains('active') || config.input !== 'keypad') return;
- if(/[0-9\.\-\/]/.test(e.key)) pressKey(1, e.key);
- else if(e.key === 'Backspace') pressKey(1, 'C');
- else if(e.key === 'Enter') submitAnswer(1);
+ if (!document.getElementById('game-screen').classList.contains('active') || config.input !== 'keypad') return;
+ if (/^[0-9.\-\/]$/.test(e.key)) pressKey(1, e.key);
+ else if (e.key === 'Backspace') { e.preventDefault(); pressKey(1, 'C'); }
+ else if (e.key === 'Enter') submitAnswer(1);
 });
 </script>
 </body>

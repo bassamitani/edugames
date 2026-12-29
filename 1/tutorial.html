@@ -1,136 +1,217 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mental Math Shortcuts Game</title>
-    <!-- KaTeX CSS & JS Library -->
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.27/dist/katex.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.27/dist/katex.min.js"></script>    <!-- Essential: The auto-render extension -->
-    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.27/dist/contrib/auto-render.min.js"></script>
-
     <style>
+        /* ---------- COLORS (edit here to change the look) ---------- */
         :root {
             --bg-dark: #0f172a;
             --card-bg: #1e293b;
+            --line: #334155;
             --accent: #3b82f6;
             --text-main: #f8fafc;
-            --text-muted: #94a3b8;
+            --text-muted: #a3b1c6;
             --error: #ef4444;
             --success: #22c55e;
+            /* number colors used by the tutorials AND by the captions */
+            --c-b: #5cc8ff;   /* b = front digits        */
+            --c-o: #ffc233;   /* o = last digit(s)       */
+            --c-v: #c4a1ff;   /* v = middle / new number */
+            --c-p: #ff7eb6;   /* p = carry               */
+            --c-g: #4ade80;   /* g = final answer        */
+            --c-w: #f8fafc;
+            --c-m: #8fa0b8;   /* m = signs + × =         */
         }
-        body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            margin: 0;
-            padding: 20px;
-        }
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg-dark); color: var(--text-main); margin: 0; padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; }
         .screen { display: none; }
         .screen.active { display: block; }
-        .grade-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
-        }
-        .grade-card {
-            background: var(--card-bg);
-            border-radius: 12px;
-            padding: 20px;
-            border: 1px solid #334155;
-        }
-        .trick-item {
-            background: rgba(255,255,255,0.05);
-            margin: 8px 0;
-            padding: 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            transition: 0.2s;
-        }
-        .trick-item:hover { background: var(--accent); }
-        .tag { font-size: 0.75rem; color: var(--text-muted); background: #334155; padding: 2px 6px; border-radius: 4px; }
-        .quiz-box {
-            background: var(--card-bg);
-            padding: 40px;
-            border-radius: 16px;
-            text-align: center;
-            max-width: 600px;
-            margin: 40px auto;
-            position: relative;
-        }
-        .back-btn { background: none; border: 1px solid var(--text-muted); color: var(--text-main); padding: 8px 16px; border-radius: 6px; cursor: pointer; }
-        .math-expr { font-size: 2.5rem; margin: 30px 0; }
+        button, select { font: inherit; }
+        button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--c-o); outline-offset: 2px; }
+
+        /* ---------- START ---------- */
+        #start.active { display: grid; place-items: center; min-height: calc(100vh - 40px); }
+        .start-box { text-align: center; width: min(560px, 100%); }
+        .start-sum { font-size: clamp(5rem, 20vw, 9rem); line-height: 1; font-weight: 800; }
+        .start-box h1 { font-size: clamp(1.8rem, 6vw, 2.6rem); line-height: 1.25; }
+        .start-box p { color: var(--text-muted); font-size: 1.1rem; }
+        .lang-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; }
+        .lang-btns .btn { min-height: 76px; font-size: 1.5rem; }
+
+        /* ---------- DASHBOARD ---------- */
+        .grade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; margin-top: 20px; align-items: start; }
+        .grade-card { background: var(--card-bg); border-radius: 12px; padding: 20px; border: 1px solid var(--line); }
+        .grade-card h2 { margin-top: 0; }
+        .trick-item { background: rgba(255,255,255,0.05); margin: 10px 0; padding: 12px; border-radius: 8px; }
+        .trick-name { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 600; }
+        .trick-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .tag { white-space: nowrap; font-size: 0.75rem; font-weight: 400; color: var(--text-muted); background: var(--line); padding: 2px 6px; border-radius: 4px; }
+
+        /* ---------- BUTTONS ---------- */
+        .btn { min-height: 44px; padding: 8px 16px; border-radius: 8px; border: 1px solid #52637c; background: transparent; color: var(--text-main); cursor: pointer; transition: background .2s; white-space: nowrap; }
+        .btn:hover { background: var(--line); }
+        .btn.primary { background: #2563eb; border-color: #2563eb; font-weight: 600; }
+        .btn.primary:hover { background: #1d4ed8; }
+        .btn:disabled { opacity: .4; cursor: default; }
+
+        /* ---------- QUIZ ---------- */
+        .quiz-box { background: var(--card-bg); padding: 40px 24px; border-radius: 16px; text-align: center; max-width: 600px; margin: 40px auto; }
+        .math-expr { font-size: 2.8rem; font-weight: 700; margin: 30px 0; font-variant-numeric: tabular-nums; }
         .box-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
-        .digit-input { width: 45px; height: 55px; font-size: 1.8rem; text-align: center; background: #0f172a; color: #fff; border: 2px solid var(--text-muted); border-radius: 6px; }
+        .digit-input { width: 50px; height: 62px; font-size: 2rem; text-align: center; background: var(--bg-dark); color: #fff; border: 2px solid var(--text-muted); border-radius: 8px; }
         .digit-input.correct { border-color: var(--success); }
         .digit-input.wrong { border-color: var(--error); }
-        .hint-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center;
-            z-index: 1000; opacity: 0; pointer-events: none; transition: 0.3s;
-        }
-        .hint-overlay.show { opacity: 1; pointer-events: auto; }
+        .btn-line { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+        #status-msg { font-size: 1.2rem; min-height: 1.6em; color: var(--c-g); font-weight: bold; margin-bottom: 16px; }
+        .hint-overlay { position: fixed; inset: 0; padding: 16px; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .hint-overlay.show { opacity: 1; visibility: visible; }
         .hint-box { background: var(--card-bg); padding: 30px; border-radius: 12px; max-width: 500px; text-align: center; border: 2px solid var(--error); }
+        #hint-message { font-size: 1.1rem; text-align: left; margin-bottom: 20px; line-height: 1.6; }
+
+        /* ---------- ANIMATED TUTORIAL ---------- */
+        #tutorial { max-width: 1000px; margin: 0 auto; }
+        #tutorial:fullscreen { max-width: none; background: var(--bg-dark); padding: 16px 3vw; overflow: auto; }
+        .tut-top { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+        .tut-top h2 { margin: 0; flex: 1; font-size: 1.35rem; }
+        #tut-count { color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        #stage-wrap { position: relative; overflow: hidden; background: #0a1020; border: 1px solid var(--line); border-radius: 14px; }
+        #stage { position: absolute; top: 0; left: 0; width: 900px; height: 540px; transform-origin: 0 0; }
+        #arrows { position: absolute; inset: 0; width: 900px; height: 540px; overflow: visible; pointer-events: none; }
+        #arrows line { stroke-width: 5; stroke-linecap: round; opacity: 0; transition: opacity .5s .35s; }
+        #arrows line.in { opacity: .85; }
+        /* one moving number */
+        .tok { position: absolute; left: 0; top: 0; line-height: 1; font-weight: 800; white-space: pre; font-variant-numeric: tabular-nums; opacity: 0;
+               transition: transform .9s cubic-bezier(.3,.8,.3,1), font-size .9s cubic-bezier(.3,.8,.3,1), color .5s, opacity .5s; }
+        .tok span { display: inline-block; }
+        .tok.slot span { border: 4px dashed #64748b; border-radius: 14px; min-width: 1em; padding: .06em .1em; text-align: center; }
+        .tok.glow span { animation: pulse 1.1s ease-in-out 2 .5s; }
+        @keyframes pulse { 50% { transform: scale(1.22); text-shadow: 0 0 28px currentColor; } }
+        /* one colored area piece */
+        .area { position: absolute; border: 2px solid #0a1020; border-radius: 3px; opacity: 0; transition: all 1.3s cubic-bezier(.4,0,.2,1); }
+        #caption { min-height: 5.2em; margin: 14px 0 10px; font-size: clamp(1.15rem, 2.6vw, 1.75rem); line-height: 1.45; text-align: center; display: flex; align-items: center; justify-content: center; text-wrap: balance; }
+        .c-b{color:var(--c-b)} .c-o{color:var(--c-o)} .c-v{color:var(--c-v)} .c-p{color:var(--c-p)} .c-g{color:var(--c-g)} .c-w{color:var(--c-w)} .c-m{color:var(--c-m)}
+        #dots { display: flex; justify-content: center; gap: 4px; margin-bottom: 12px; }
+        #dots button { width: 30px; height: 26px; padding: 0; border: 0; background: none; cursor: pointer; }
+        #dots button::before { content: ""; display: block; height: 8px; border-radius: 4px; background: var(--line); transition: background .3s; }
+        #dots button.past::before { background: #3f6fb5; }
+        #dots button.now::before { background: var(--c-o); }
+        .tut-settings { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; align-items: center; margin-top: 14px; color: var(--text-muted); font-size: .95rem; }
+        .tut-settings select { background: var(--card-bg); color: var(--text-main); border: 1px solid #52637c; border-radius: 8px; min-height: 40px; padding: 4px 8px; max-width: 230px; }
+        .tut-settings label { display: flex; align-items: center; gap: 8px; }
+        .tut-settings input { width: 20px; height: 20px; accent-color: var(--accent); }
+        #voice-note { text-align: center; color: var(--c-o); font-size: .95rem; margin-top: 10px; }
+        @media (max-width: 600px) { body { padding: 12px; } .tut-top { flex-wrap: wrap; } .tut-top h2 { order: 3; flex-basis: 100%; } #tut-count { margin-left: auto; } }
+        @media (prefers-reduced-motion: reduce) { .tok, .area, #arrows line { transition-duration: .01s; } .tok.glow span { animation: none; } }
     </style>
 </head>
 <body>
 <div class="container">
 
-    <!-- DASHBOARD -->
-    <div id="dashboard" class="screen active">
-        <h1 style="text-align:center;">Mental Math Practices</h1>
-        <div class="grade-grid">
-            <div class="grade-card"><h2>Grade 6</h2><div id="g6-container"></div></div>
-            <div class="grade-card"><h2>Grade 7 <span style="font-size:1rem;color:var(--text-muted)">(+G6)</span></h2><div id="g7-container"></div></div>
-            <div class="grade-card"><h2>Grade 8 <span style="font-size:1rem;color:var(--text-muted)">(+G6+G7)</span></h2><div id="g8-container"></div></div>
+    <!-- START: choose the language -->
+    <div id="start" class="screen active">
+        <div class="start-box">
+            <div class="start-sum" aria-hidden="true"><b class="c-b">3</b><b class="c-v">7</b><b class="c-o">4</b></div>
+            <h1>Mental Math<br><span lang="fr">Calcul mental</span></h1>
+            <p>Choose your language · <span lang="fr">Choisis ta langue</span></p>
+            <div class="lang-btns">
+                <button class="btn primary" onclick="setLanguage('en')">English</button>
+                <button class="btn primary" lang="fr" onclick="setLanguage('fr')">Français</button>
+            </div>
         </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="screen">
+        <h1 style="text-align:center;" data-fr="Exercices de calcul mental">Mental Math Practices</h1>
+        <div class="btn-line"><button class="btn" onclick="changeView('start')">🌐 English / Français</button></div>
+        <div class="grade-grid">
+            <div class="grade-card"><h2><span data-fr="EB6">Grade 6</span></h2><div id="g6-container"></div></div>
+            <div class="grade-card"><h2><span data-fr="EB7">Grade 7</span> <span style="font-size:1rem;color:var(--text-muted)" data-fr="(+EB6)">(+G6)</span></h2><div id="g7-container"></div></div>
+            <div class="grade-card"><h2><span data-fr="EB8">Grade 8</span> <span style="font-size:1rem;color:var(--text-muted)" data-fr="(+EB6+EB7)">(+G6+G7)</span></h2><div id="g8-container"></div></div>
+        </div>
+    </div>
+
+    <!-- ANIMATED TUTORIAL PAGE -->
+    <div id="tutorial" class="screen">
+        <div class="tut-top">
+            <button class="btn" onclick="goToDashboard()" data-fr="← Retour">← Back</button>
+            <h2 id="tut-title"></h2>
+            <span id="tut-count"></span>
+            <button class="btn" id="full-btn" onclick="toggleFullscreen()" data-fr="Plein écran">Full screen</button>
+        </div>
+        <div id="stage-wrap"><div id="stage"><svg id="arrows"></svg></div></div>
+        <div id="caption"></div>
+        <div id="dots"></div>
+        <div class="btn-line">
+            <button class="btn" id="prev-btn" onclick="jumpStep(-1)" aria-label="Previous step" data-fr="⏮ Étape">⏮ Step</button>
+            <button class="btn" id="play-btn" onclick="togglePlay()">⏸ Pause</button>
+            <button class="btn" id="next-btn" onclick="jumpStep(1)" aria-label="Next step" data-fr="Étape ⏭">Step ⏭</button>
+            <button class="btn" id="replay-btn" onclick="replayExample()" data-fr="↻ Revoir cet exemple">↻ Replay this example</button>
+            <button class="btn" id="new-btn" onclick="newExample()" data-fr="Nouvel exemple">New example</button>
+            <button class="btn" onclick="initQuiz(tut.key)" data-fr="✎ S&#39;exercer">✎ Practice</button>
+        </div>
+        <div class="tut-settings">
+            <label><input type="checkbox" id="voice-on" checked> <span data-fr="Voix">Voice</span></label>
+            <label><span data-fr="Lecteur">Reader</span> <select id="voice-pick"></select></label>
+            <label><span data-fr="Vitesse">Speed</span> <select id="speed-pick">
+                <option value="0.75" data-fr="Lente">Slow</option><option value="0.95" selected data-fr="Normale">Normal</option><option value="1.2" data-fr="Rapide">Fast</option>
+            </select></label>
+            <label><input type="checkbox" id="loop-on"> <span data-fr="Enchaîner de nouveaux exemples">Keep playing new examples</span></label>
+        </div>
+        <div id="voice-note" hidden></div>
     </div>
 
     <!-- QUIZ PAGE -->
     <div id="quiz" class="screen">
         <div class="quiz-box">
-            <button class="back-btn" onclick="goToDashboard()">← Back</button>
-            <h3 id="quiz-title" style="margin-top:20px; color:var(--accent);"></h3>
+            <button class="btn" onclick="goToDashboard()" data-fr="← Retour">← Back</button>
+            <h3 id="quiz-title" style="margin-top:20px; color:var(--c-b);"></h3>
             <div class="math-expr" id="problem-expr"></div>
             <div class="box-row" id="inputs-container"></div>
-            <div id="status-msg" style="font-size:1.2rem; color:var(--success); font-weight:bold;"></div>
+            <div id="status-msg"></div>
+            <div class="btn-line">
+                <button class="btn" onclick="watchCurrent()" data-fr="▶ Montre-moi comment">▶ Show me how</button>
+                <button class="btn primary" id="next-q" onclick="initQuiz(currentKey)" data-fr="Nouvelle question">New question</button>
+            </div>
         </div>
     </div>
-
 </div>
 
 <!-- FLOATING OVERLAY HINT -->
 <div class="hint-overlay" id="hint-modal">
     <div class="hint-box">
-        <h3 style="color:var(--error); margin-top:0;">💡 Mental Strategy Hint</h3>
-        <div id="hint-message" style="font-size:1.1rem; text-align:left; margin-bottom:20px; line-height:1.5;"></div>
-        <button class="back-btn" onclick="dismissHint()">Continue Practice</button>
+        <h3 style="color:#ff8a8a; margin-top:0;" data-fr="💡 Indice : stratégie de calcul mental">💡 Mental Strategy Hint</h3>
+        <div id="hint-message"></div>
+        <div class="btn-line">
+            <button class="btn" onclick="watchCurrent()" data-fr="▶ Voir l&#39;animation">▶ Watch it animated</button>
+            <button class="btn primary" id="hint-close" onclick="dismissHint()" data-fr="Continuer">Continue Practice</button>
+        </div>
     </div>
 </div>
+
+<!-- ==================================================================
+     PART 1 - THE TRICKS: random examples, answers and hints
+     "p" holds the numbers of the example; the tutorial animates them.
+     ================================================================== -->
 <script>
 const DATABASE = {
     // --- GRADE 6 ---
     "g6_m11_nc": { title: "Multiply 11 (No Carry)", gen: () => {
         let a = Math.floor(Math.random() * 6) + 1, b = Math.floor(Math.random() * (9 - a));
         let n = a * 10 + b;
-        return { exp: `${n} \\times 11`, ans: (n*11).toString(), hint: `For **${n} × 11**:<br>• Outer digits remain **${a}** and **${b}**.<br>• Center digit is the sum: $${a} + ${b} = ${a+b}$.` };
+        return { p: {a, b}, exp: `${n} \\times 11`, ans: (n*11).toString(), hint: `For **${n} × 11**:<br>• Outer digits remain **${a}** and **${b}**.<br>• Center digit is the sum: $${a} + ${b} = ${a+b}$.` };
     }},
     "g6_m11_wc": { title: "Multiply 11 (With Carry)", gen: () => {
         let a = Math.floor(Math.random() * 5) + 5, b = Math.floor(Math.random() * 5) + 5;
         let n = a * 10 + b;
-        return { exp: `${n} \\times 11`, ans: (n*11).toString(), hint: `For **${n} × 11**:<br>• Ends in **${b}**.<br>• Center sum $${a} + ${b} = ${a+b}$. Write down **${(a+b)%10}** and carry **1** to the front digit: $${a} + 1 = ${a+1}$.` };
+        return { p: {a, b}, exp: `${n} \\times 11`, ans: (n*11).toString(), hint: `For **${n} × 11**:<br>• Ends in **${b}**.<br>• Center sum $${a} + ${b} = ${a+b}$. Write down **${(a+b)%10}** and carry **1** to the front digit: $${a} + 1 = ${a+1}$.` };
     }},
     "g6_e5_sq": { title: "Ending in 5 Squared", gen: () => {
         let a = Math.floor(Math.random() * 9) + 1, n = a * 10 + 5;
-        return { exp: `${n}^2`, ans: (n*n).toString(), hint: `For **${n}²**:<br>• The answer always ends in **25**.<br>• Multiply the front tens digit by the next integer: $${a} \\times (${a} + 1) = ${a*(a+1)}$.` };
+        return { p: {a}, exp: `${n}^2`, ans: (n*n).toString(), hint: `For **${n}²**:<br>• The answer always ends in **25**.<br>• Multiply the front tens digit by the next integer: $${a} \\times (${a} + 1) = ${a*(a+1)}$.` };
     }},
     "g6_d5": { title: "Dividing by 5", gen: () => {
         // Generates an integer multiplier so the final number ends in 0 or 5
@@ -146,7 +227,7 @@ const DATABASE = {
             ? `• Units digit is **5**.<br>• Remove it to leave: **${remainingNum}**.<br>• Double it: $${remainingNum} \\times 2 = ${doubledRemaining}$.<br>• Since it ended in 5, add 1: $${doubledRemaining} + 1 = ${n/5}$.`
             : `• Units digit is **0**.<br>• Remove it to leave: **${remainingNum}**.<br>• Double it: $${remainingNum} \\times 2 = ${doubledRemaining}$.<br>• Since it ended in 0, add nothing: **${n/5}**.`;
 
-        return {
+        return { p: {n},
             exp: `${n} \\div 5`,
             ans: (n / 5).toString(),
             hint: `For **${n} ÷ 5**:<br>${explanation}`
@@ -161,7 +242,7 @@ const DATABASE = {
         let attachedZero = doubledRemaining * 10;
         let doubledUnits = unitsDigit * 2;
 
-        return {
+        return { p: {n},
             exp: `${n} \\times 2`,
             ans: (n * 2).toString(),
             hint: `For **${n} × 2**:<br>• Remove the units digit to get: **${remainingNum}**.<br>• Double it: $${remainingNum} \\times 2 = ${doubledRemaining}$.<br>• Attach a 0 to it: **${attachedZero}**.<br>• Double the original units digit: $${unitsDigit} \\times 2 = ${doubledUnits}$.<br>• Add them together: $${attachedZero} + ${doubledUnits} = ${n*2}$.`
@@ -170,58 +251,59 @@ const DATABASE = {
 
     "g6_m22_99": { title: "Multiply 22, 33..99", gen: () => {
         let d = Math.floor(Math.random() * 8) + 2, mult = d * 11, v = Math.floor(Math.random() * 6) + 2;
-        return { exp: `${v} \\times ${mult}`, ans: (v*mult).toString(), hint: `Break down **${v} × ${mult}**:<br>• First calculate $${v} \\times ${d} = ${v*d}$.<br>• Next, multiply that result by 11: $${v*d} \\times 11$.` };
+        return { p: {v, d}, exp: `${v} \\times ${mult}`, ans: (v*mult).toString(), hint: `Break down **${v} × ${mult}**:<br>• First calculate $${v} \\times ${d} = ${v*d}$.<br>• Next, multiply that result by 11: $${v*d} \\times 11$.` };
     }},
     "g6_m101": { title: "Multiply 2-digit by 101", gen: () => {
         let n = Math.floor(Math.random() * 89) + 10;
-        return { exp: `${n} \\times 101`, ans: (n*101).toString(), hint: `Multiplying any 2-digit integer by **101** simply duplicates the number sequence side by side: **${n}${n}**.` };
+        return { p: {v: n, f: 1}, exp: `${n} \\times 101`, ans: (n*101).toString(), hint: `Multiplying any 2-digit integer by **101** simply duplicates the number sequence side by side: **${n}${n}**.` };
     }},
 
     // --- GRADE 7 ---
     "g7_me5": { title: "Multiply Ending in 5", gen: () => {
         let n = (Math.floor(Math.random() * 8) + 2) * 10 + 5;
-        return { exp: `${n} \\times 4`, ans: (n*4).toString(), hint: `For **${n} × 4**:<br>• Steal a factor of 2 from 4 to double the 5-ended value: $${n} \\times 2 = ${n*2}$.<br>• Compute the rest easily: $${n*2} \\times 2 = ${n*4}$.` };
+        return { p: {n}, exp: `${n} \\times 4`, ans: (n*4).toString(), hint: `For **${n} × 4**:<br>• Steal a factor of 2 from 4 to double the 5-ended value: $${n} \\times 2 = ${n*2}$.<br>• Compute the rest easily: $${n*2} \\times 2 = ${n*4}$.` };
     }},
     "g7_st_o10": { title: "Same Tens, Ones = 10", gen: () => {
         let t = Math.floor(Math.random() * 8) + 1, o1 = Math.floor(Math.random() * 8) + 1, o2 = 10 - o1;
         let n1 = t*10 + o1, n2 = t*10 + o2;
-        return { exp: `${n1} \\times ${n2}`, ans: (n1*n2).toString(), hint: `Since tens match (${t}) and units add to 10:<br>• Front part: $${t} \\times (${t} + 1) = ${t*(t+1)}$.<br>• Back part: $${o1} \\times ${o2} = ${o1*o2}$.` };
+        return { p: {t, o1, o2}, exp: `${n1} \\times ${n2}`, ans: (n1*n2).toString(), hint: `Since tens match (${t}) and units add to 10:<br>• Front part: $${t} \\times (${t} + 1) = ${t*(t+1)}$.<br>• Back part: $${o1} \\times ${o2} = ${o1*o2}$ (use 2 digits).` };
     }},
     "g7_teens": { title: "Teens Mul (11-19)", gen: () => {
         let a = Math.floor(Math.random() * 9) + 11, b = Math.floor(Math.random() * 9) + 11;
-        return { exp: `${a} \\times ${b}`, ans: (a*b).toString(), hint: `For **${a} × ${b}**:<br>• Add total of one to the units position of the other: $${a} + ${b%10} = ${a+(b%10)}$.<br>• Multiply that sum by 10, then add the product of unit positions: $${a%10} \\times ${b%10} = ${(a%10)*(b%10)}$.` };
+        return { p: {a, b}, exp: `${a} \\times ${b}`, ans: (a*b).toString(), hint: `For **${a} × ${b}**:<br>• Add total of one to the units position of the other: $${a} + ${b%10} = ${a+(b%10)}$.<br>• Multiply that sum by 10, then add the product of unit positions: $${a%10} \\times ${b%10} = ${(a%10)*(b%10)}$.` };
     }},
     "g7_even5": { title: "Multiply Even by 5", gen: () => {
         let n = (Math.floor(Math.random() * 40) + 10) * 2;
-        return { exp: `${n} \\times 5`, ans: (n*5).toString(), hint: `To multiply an even value by 5:<br>• Divide the sequence cleanly in half: $${n} \\div 2 = ${n/2}$.<br>• Append a zero (multiply by 10): **${n*5}**.` };
+        return { p: {n}, exp: `${n} \\times 5`, ans: (n*5).toString(), hint: `To multiply an even value by 5:<br>• Divide the sequence cleanly in half: $${n} \\div 2 = ${n/2}$.<br>• Append a zero (multiply by 10): **${n*5}**.` };
     }},
 
     // --- GRADE 8 ---
     "g8_n5": { title: "Multiply n5 x n5", gen: () => {
         let n = Math.floor(Math.random() * 8) + 1, val = n*10 + 5;
-        return { exp: `${val} \\times ${val}`, ans: (val*val).toString(), hint: `Follows the standard square pattern ending in 5:<br>• Calculate $${n} \\times (${n} + 1)$ for the front value and tag **25** on the end.` };
+        return { p: {a: n}, exp: `${val} \\times ${val}`, ans: (val*val).toString(), hint: `Follows the standard square pattern ending in 5:<br>• Calculate $${n} \\times (${n} + 1)$ for the front value and tag **25** on the end.` };
     }},
     "g8_comp": { title: "Complements 100/1000", gen: () => {
         let base = Math.random() > 0.5 ? 100 : 1000;
         let n = base === 100 ? Math.floor(Math.random()*89)+10 : Math.floor(Math.random()*899)+100;
-        return { exp: `${base} - ${n}`, ans: (base-n).toString(), hint: `Subtract every digit from **9** systematically from left to right, except subtract the final digit from **10**.` };
+        if (n % 10 === 0) n += 1 + Math.floor(Math.random()*9); // the "last from 10" rule needs a non-zero last digit
+        return { p: {base, n}, exp: `${base} - ${n}`, ans: (base-n).toString(), hint: `Subtract every digit from **9** systematically from left to right, except subtract the final digit from **10**.` };
     }},
     "g8_su_t10": { title: "Same Units, Tens = 10", gen: () => {
         let u = Math.floor(Math.random() * 8) + 1, t1 = Math.floor(Math.random() * 8) + 1, t2 = 10 - t1;
         let n1 = t1*10 + u, n2 = t2*10 + u;
-        return { exp: `${n1} \\times ${n2}`, ans: (n1*n2).toString(), hint: `Since units match and tens sum to 10:<br>• Front: $(Tens_1 \\times Tens_2) + Units \\rightarrow (${t1} \\times ${t2}) + ${u} = ${t1*t2+u}$.<br>• Back: $Units \\times Units = ${u*u}$ (use 2 digits).` };
+        return { p: {u, t1, t2}, exp: `${n1} \\times ${n2}`, ans: (n1*n2).toString(), hint: `Since units match and tens sum to 10:<br>• Front: $(Tens_1 \\times Tens_2) + Units \\rightarrow (${t1} \\times ${t2}) + ${u} = ${t1*t2+u}$.<br>• Back: $Units \\times Units = ${u*u}$ (use 2 digits).` };
     }},
     "g8_3d11": { title: "3+ Digits × 11", gen: () => {
         let n = Math.floor(Math.random() * 700) + 120;
-        return { exp: `${n} \\times 11`, ans: (n*11).toString(), hint: `For **${n} × 11**:<br>• Keep the outer digits, and find intermediate values by adding neighboring digits from right to left.` };
+        return { p: {n}, exp: `${n} \\times 11`, ans: (n*11).toString(), hint: `For **${n} × 11**:<br>• Keep the outer digits, and find intermediate values by adding neighboring digits from right to left.` };
     }},
     "g8_big5": { title: "Multiply 2-3 Digits by 5", gen: () => {
         let n = Math.floor(Math.random() * 899) + 100;
-        return { exp: `${n} \\times 5`, ans: (n*5).toString(), hint: `Divide the value in half ($${n} \\div 2 = ${n/2}$), then scale by multiplying by 10.` };
+        return { p: {n}, exp: `${n} \\times 5`, ans: (n*5).toString(), hint: `Divide the value in half ($${n} \\div 2 = ${n/2}$), then scale by multiplying by 10.` };
     }},
     "g8_m101_202": { title: "Multiply by 101, 202...", gen: () => {
-        let factor = Math.floor(Math.random() * 3) + 1, mult = 101 * factor, v = Math.floor(Math.random() * 30) + 11;
-        return { exp: `${v} \\times ${mult}`, ans: (v*mult).toString(), hint: `Rewrite expression as: $(${v} \\times ${factor}) \\times 101$. Calculate the product inside parentheticals first, then duplicate it.` };
+        let factor = Math.floor(Math.random() * 3) + 1, mult = 101 * factor, v = Math.floor(Math.random() * (Math.min(40, Math.floor(99 / factor)) - 10)) + 11; // keeps v × factor at 2 digits, so it can be duplicated
+        return { p: {v, f: factor}, exp: `${v} \\times ${mult}`, ans: (v*mult).toString(), hint: `Rewrite expression as: $(${v} \\times ${factor}) \\times 101$. Calculate the product inside parentheticals first, then duplicate it.` };
     }}
 };
 
@@ -232,113 +314,641 @@ const SCHEMES = {
     g8: ["g6_e5_sq", "g6_d5", "g6_m2", "g6_m22_99", "g7_st_o10", "g6_m11_wc", "g7_teens", "g8_comp", "g8_su_t10", "g8_3d11", "g8_big5", "g8_m101_202"]
 };
 
+// ---------- LANGUAGE ----------
+let LANG = "en";
+const T = (en, fr) => LANG === "fr" ? fr : en;      // T("English text", "texte français")
+const titleOf = key => T(DATABASE[key].title, TITLES_FR[key]);
+
+const TITLES_FR = {
+    g6_m11_nc: "Multiplier par 11 (sans retenue)", g6_m11_wc: "Multiplier par 11 (avec retenue)", g6_e5_sq: "Carré d'un nombre terminé par 5",
+    g6_d5: "Diviser par 5", g6_m2: "Multiplier par 2", g6_m22_99: "Multiplier par 22, 33…99", g6_m101: "Nombre à 2 chiffres × 101",
+    g7_me5: "Nombre terminé par 5, fois 4", g7_st_o10: "Mêmes dizaines, unités = 10", g7_teens: "Produits de 11 à 19", g7_even5: "Nombre pair × 5",
+    g8_n5: "Multiplier n5 × n5", g8_comp: "Compléments à 100/1000", g8_su_t10: "Mêmes unités, dizaines = 10", g8_3d11: "3 chiffres ou plus × 11",
+    g8_big5: "2 ou 3 chiffres × 5", g8_m101_202: "Multiplier par 101, 202…"
+};
+// French hints (the English ones are inside DATABASE). p = the numbers of the example.
+const HINTS_FR = {
+    g6_m11_nc: ({ a, b }) => `Pour **${a}${b} × 11** :<br>• Les chiffres extérieurs restent **${a}** et **${b}**.<br>• Le chiffre du milieu est leur somme : ${a} + ${b} = ${a + b}.`,
+    g6_m11_wc: ({ a, b }) => `Pour **${a}${b} × 11** :<br>• Le résultat se termine par **${b}**.<br>• Somme du milieu : ${a} + ${b} = ${a + b}. Écris **${(a + b) % 10}** et retiens **1** pour le premier chiffre : ${a} + 1 = ${a + 1}.`,
+    g6_e5_sq: ({ a }) => `Pour **${a}5²** :<br>• La réponse se termine toujours par **25**.<br>• Multiplie le chiffre des dizaines par l'entier suivant : ${a} × ${a + 1} = ${a * (a + 1)}.`,
+    g6_d5: ({ n }) => { const f = Math.floor(n / 10), u = n % 10; return `Pour **${n} ÷ 5** :<br>• Enlève le chiffre des unités, **${u}**. Il reste **${f}**.<br>• Double-le : ${f} × 2 = ${f * 2}.<br>• ` + (u ? `Le chiffre était 5, donc ajoute 1 : ${f * 2} + 1 = ${n / 5}.` : `Le chiffre était 0, donc n'ajoute rien : **${n / 5}**.`); },
+    g6_m2: ({ n }) => { const f = Math.floor(n / 10), u = n % 10; return `Pour **${n} × 2** :<br>• Enlève le chiffre des unités : **${f}**.<br>• Double-le : ${f} × 2 = ${f * 2}.<br>• Écris un 0 à droite : **${f * 20}**.<br>• Double le chiffre des unités : ${u} × 2 = ${u * 2}.<br>• Additionne : ${f * 20} + ${u * 2} = ${n * 2}.`; },
+    g6_m22_99: ({ v, d }) => `Décompose **${v} × ${d * 11}** :<br>• Calcule d'abord ${v} × ${d} = ${v * d}.<br>• Multiplie ensuite ce résultat par 11 : ${v * d} × 11.`,
+    g6_m101: ({ v }) => `Multiplier un nombre à 2 chiffres par **101** revient à l'écrire deux fois côte à côte : **${v}${v}**.`,
+    g7_me5: ({ n }) => `Pour **${n} × 4** :<br>• Double une fois : ${n} × 2 = ${n * 2}.<br>• Double encore : ${n * 2} × 2 = ${n * 4}.`,
+    g7_st_o10: ({ t, o1, o2 }) => `Les dizaines sont égales (${t}) et la somme des unités est 10 :<br>• Début : ${t} × ${t + 1} = ${t * (t + 1)}.<br>• Fin : ${o1} × ${o2} = ${o1 * o2} (sur 2 chiffres).`,
+    g7_teens: ({ a, b }) => `Pour **${a} × ${b}** :<br>• Ajoute au premier nombre les unités du second : ${a} + ${b % 10} = ${a + b % 10}.<br>• Multiplie cette somme par 10, puis ajoute le produit des unités : ${a % 10} × ${b % 10} = ${(a % 10) * (b % 10)}.`,
+    g7_even5: ({ n }) => `Pour multiplier un nombre pair par 5 :<br>• Prends la moitié : ${n} ÷ 2 = ${n / 2}.<br>• Écris un zéro à droite (multiplie par 10) : **${n * 5}**.`,
+    g8_n5: ({ a }) => `C'est le carré d'un nombre terminé par 5 :<br>• Calcule ${a} × ${a + 1} pour le début, puis écris **25** à la fin.`,
+    g8_comp: () => `Soustrais chaque chiffre de **9**, de gauche à droite, sauf le dernier chiffre, que tu soustrais de **10**.`,
+    g8_su_t10: ({ u, t1, t2 }) => `Les unités sont égales et la somme des dizaines est 10 :<br>• Début : (${t1} × ${t2}) + ${u} = ${t1 * t2 + u}.<br>• Fin : ${u} × ${u} = ${u * u} (sur 2 chiffres).`,
+    g8_3d11: ({ n }) => `Pour **${n} × 11** :<br>• Garde les chiffres extérieurs, et trouve les autres en additionnant les chiffres voisins, de droite à gauche.`,
+    g8_big5: ({ n }) => `Prends la moitié du nombre (${n} ÷ 2 = ${String(n / 2).replace(".", ",")}), puis multiplie par 10.`,
+    g8_m101_202: ({ v, f }) => `Écris le calcul ainsi : (${v} × ${f}) × 101. Calcule d'abord la parenthèse, puis écris le résultat deux fois.`
+};
 </script>
+
+<!-- ==================================================================
+     PART 2 - THE SCENE BUILDER
+     A tutorial is a list of steps. Each step is a picture (where every
+     number stands) + one caption. The player animates from one picture
+     to the next, and the reader speaks the caption.
+
+     In captions, {b|34} prints 34 in color b (see the colors in CSS).
+     ================================================================== -->
 <script>
-let currentChallenge = null;
+const G = { glue: 1 };                  // glue = no space before this part (digits of one number)
+const CHAR = 0.62, GAP = 0.34;          // width of a digit / of a space, relative to its size
 
-window.addEventListener("DOMContentLoaded", () => {
-    buildMenu("g6-container", SCHEMES.g6, "g6");
-    buildMenu("g7-container", SCHEMES.g7, "g7");
-    buildMenu("g8-container", SCHEMES.g8, "g8");
-});
+class Scene {
+    constructor() { this.now = {}; this.steps = []; this.answer = null; }
 
-function buildMenu(domId, keys, standardPrefix) {
-    const root = document.getElementById(domId);
-    keys.forEach(k => {
-        const item = DATABASE[k];
-        if (!item) return;
-        const div = document.createElement("div");
-        div.className = "trick-item";
+    // Put one number at (x, y). "from" = id of the number it flies out of.
+    put(id, text, x, y, color = "w", size = 90, opt = {}) {
+        const o = { ...opt };
+        if (o.from && this.now[o.from]) { o.fx = this.now[o.from].x; o.fy = this.now[o.from].y; o.fs = this.now[o.from].size; }
+        this.now[id] = { kind: "t", text: String(text), x, y, color, size, ...o };
+        return this;
+    }
+    // Write a centered line. parts = [id, text, color, options]
+    row(y, size, parts, cx = 450, maxW = 850) {
+        const width = s => parts.reduce((w, p, i) => w + String(p[1]).length * CHAR * s + (i && !(p[3] && p[3].glue) ? GAP * s : 0), 0);
+        if (width(size) > maxW) size *= maxW / width(size);
+        let x = cx - width(size) / 2;
+        const placed = parts.map((p, i) => {
+            if (i && !(p[3] && p[3].glue)) x += GAP * size;
+            const w = String(p[1]).length * CHAR * size, mid = x + w / 2; x += w;
+            return [p[0], p[1], mid, y, p[2], size, p[3]];
+        });
+        placed.forEach(a => this.put(...a));
+        return this;
+    }
+    // Remove numbers. "a*" removes every id starting with a.
+    del(...ids) {
+        ids.forEach(q => Object.keys(this.now).forEach(k => { if (q.endsWith("*") ? k.startsWith(q.slice(0, -1)) : k === q) delete this.now[k]; }));
+        return this;
+    }
+    // Remove everything except the question at the top (ids starting with q) and the ids given.
+    clear(...keep) { Object.keys(this.now).forEach(k => { if (k[0] !== "q" && !keep.includes(k)) delete this.now[k]; }); return this; }
+    dim(...ids) { ids.forEach(i => { if (this.now[i]) this.now[i].dim = 1; }); return this; }
+    // Make numbers pulse during the next step only.
+    glow(...ids) { ids.forEach(q => Object.keys(this.now).forEach(k => { if (q.endsWith("*") ? k.startsWith(q.slice(0, -1)) : k === q) this.now[k].glow = 1; })); return this; }
+    area(id, x, y, w, h, color) { this.now[id] = { kind: "r", x, y, w, h, color }; return this; }
+    arrow(id, a, b, color) {
+        const A = this.now[a], B = this.now[b], y1 = A.y + A.size * .46, y2 = B.y - B.size * .58;
+        this.now[id] = { kind: "a", x1: A.x + (B.x - A.x) * .16, y1, x2: B.x - (B.x - A.x) * .16, y2, color }; return this;
+    }
+    // Column addition, right aligned. rows = [sign, digits, one color letter per digit]
+    column(rows, y0 = 190, size = 100, right = 610) {
+        rows.forEach((r, k) => {
+            const y = y0 + k * size * 1.12 + (k === rows.length - 1 ? 20 : 0), d = String(r[1]);
+            if (r[0]) this.put("cs" + k, r[0], right - 5.1 * size * .68, y, "m", size * .8);
+            [...d].forEach((ch, i) => this.put(`c${k}_${i}`, ch, right - (d.length - 1 - i) * size * .68, y, r[2][i] || "w", size));
+        });
+        const y = y0 + (rows.length - 1.5) * size * 1.12 + 8;
+        return this.area("cline", right - 5.5 * size * .68, y, 6.1 * size * .68, 6, "m");
+    }
+    // Save the current picture as a step, with its caption in English and in French.
+    step(en, fr) {
+        this.steps.push({ caption: T(en, fr), items: JSON.parse(JSON.stringify(this.now)) });
+        Object.values(this.now).forEach(t => { delete t.glow; delete t.from; delete t.fx; });
+        return this;
+    }
+    // Big final answer. parts are the colored pieces of the answer.
+    final(parts, en, fr) {
+        this.clear(...parts.map(p => p[0]));
+        this.row(320, 190, parts).glow(...parts.map(p => p[0]));
+        this.answer = parts.map(p => p[1]).join("");
+        return this.step(en, fr);
+    }
+    question(parts) { return this.row(72, 100, parts); }
+}
+const two = n => String(n).padStart(2, "0");    // 9 -> "09"
+const dec = n => T(String(n), String(n).replace(".", ","));    // 53.5 -> "53,5" in French
 
-        let isInherited = !k.startsWith(standardPrefix);
-        div.innerHTML = `<span>${item.title}</span> ${isInherited ? '<span class="tag">Inherited</span>' : ''}`;
-        div.onclick = () => initQuiz(k);
-        root.appendChild(div);
+/* ---------- Pictures shared by several tricks ---------- */
+
+// WHY picture: (10t+o1) × (10t+o2) as an area. The bottom strip slides to the side.
+function whyArea(s, t, o1, o2) {
+    const T = 10 * t, u = 350 / (T + Math.max(o1, o2)), x = 80, y = 155, W = T + o1 + o2, big = T * W, small = o1 * o2;
+    s.clear()
+     .area("rA", x, y, T * u, T * u, "b").area("rR", x + T * u, y, o2 * u, T * u, "v")
+     .area("rB", x, y + T * u, T * u, o1 * u, "p").area("rC", x + T * u, y + T * u, o2 * u, o1 * u, "o")
+     .row(330, 62, [["w0", T + o1, "w"], ["w1", "×", "m"], ["w2", T + o2, "w"]], 745, 270)
+     .step(`Why does it work? Picture a rectangle, ${T + o1} by ${T + o2}. Its area is our answer.`, `Pourquoi ça marche ? Imagine un rectangle de ${T + o1} sur ${T + o2}. Son aire est notre réponse.`)
+     .area("rB", x + (T + o2) * u, y, o1 * u, T * u, "p").del("w*")
+     .row(200, 60, [["w3", T, "b"], ["w4", "×", "m"], ["w5", W, "b"]], 745, 270)
+     .row(268, 60, [["w6", "=", "m"], ["w7", big, "b"]], 745, 270)
+     .step(`Turn the {p|pink strip} and slide it to the side. The big rectangle is now {b|${T}} × {b|${W}} = {b|${big}}.`, `Tourne la {p|bande rose} et glisse-la sur le côté. Le grand rectangle vaut maintenant {b|${T}} × {b|${W}} = {b|${big}}.`)
+     .row(362, 60, [["w8", o1, "o"], ["w9", "×", "m"], ["wa", o2, "o"], ["wb", "=", "m"], ["wc", small, "o"]], 745, 270)
+     .row(462, 100, [["wd", big + small, "g"]], 745, 270).glow("wd")
+     .step(`Only the {o|small corner} is left: {o|${o1}} × {o|${o2}} = {o|${small}}. Together, {b|${big}} + {o|${small}} = {g|${big + small}}.`, `Il reste seulement le {o|petit coin} : {o|${o1}} × {o|${o2}} = {o|${small}}. En tout, {b|${big}} + {o|${small}} = {g|${big + small}}.`);
+}
+
+// WHY picture: several short lines of working.
+function whyLines(s, lines, en, fr) {
+    s.clear();
+    const gap = lines.length > 3 ? 100 : 118;
+    lines.forEach((l, i) => s.row(200 + i * gap, 84, l.map((p, j) => ["y" + i + "_" + j, p[0], p[1], p[2]])));
+    return s.step(en, fr);
+}
+</script>
+
+<!-- ==================================================================
+     PART 3 - THE TUTORIALS: one function for each trick
+     ================================================================== -->
+<script>
+const TUTORS = {
+
+    // 34 × 11 : open the digits, put their sum in the middle (with or without carry)
+    eleven({ a, b }) {
+        const s = new Scene(), n = a * 10 + b, m = a + b, carry = m > 9, unit = m % 10, front = a + (carry ? 1 : 0);
+        s.question([["q1", a, "b"], ["q2", b, "o", G], ["q3", "×", "m"], ["q4", 11, "w"]])
+         .step(`Let's multiply ${n} × 11 without a calculator.`, `Calculons ${n} × 11 sans calculatrice.`);
+        s.put("L", a, 270, 240, "b", 140, { from: "q1" }).put("R", b, 630, 240, "o", 140, { from: "q2" }).put("gap", "?", 450, 240, "m", 110, { slot: 1 })
+         .step(`Open the number. {b|${a}} goes to the front, {o|${b}} goes to the end, and we leave a gap in the middle.`, `Ouvre le nombre. {b|${a}} va au début, {o|${b}} va à la fin, et on laisse un espace au milieu.`);
+        s.row(420, 100, [["s1", a, "b", { from: "L" }], ["s2", "+", "m"], ["s3", b, "o", { from: "R" }], ["s4", "=", "m"],
+            ...(carry ? [["sc", 1, "p"], ["su", unit, "v", G]] : [["su", unit, "v"]])])
+         .step(`Add the two digits: {b|${a}} + {o|${b}} = {v|${m}}.`, `Additionne les deux chiffres : {b|${a}} + {o|${b}} = {v|${m}}.`);
+        if (!carry) {
+            s.del("s1", "s2", "s3", "s4", "gap").put("su", unit, 450, 240, "v", 140).glow("su").step(`Drop the {v|${m}} into the gap.`, `Place le {v|${m}} dans l'espace.`);
+        } else {
+            s.del("s1", "s2", "s3", "s4", "gap").put("su", unit, 450, 240, "v", 140).put("sc", "+1", 270, 380, "p", 90)
+             .step(`${m} has two digits, so only {v|${unit}} goes in the gap. The {p|1} is carried to the front.`, `${m} a deux chiffres, donc on place seulement {v|${unit}} au milieu. On retient {p|1} pour le premier chiffre.`);
+            s.del("sc").put("L", front, 270, 240, "b", 140).glow("L").step(`Add the carry to the front digit: {b|${a}} + {p|1} = {b|${front}}.`, `Ajoute la retenue au premier chiffre : {b|${a}} + {p|1} = {b|${front}}.`);
+        }
+        s.final([["L", front, "b"], ["su", unit, "v", G], ["R", b, "o", G]], `So ${n} × 11 = {g|${n * 11}}.`, `Donc ${n} × 11 = {g|${n * 11}}.`);
+        s.clear().column([["", n + "0", "bom"], ["+", n, "bo"], ["", n * 11, (front > 9 ? "bb" : "b") + "vo"]])
+         .step(`Why does it work? 11 is 10 + 1, so we add ${n}0 and ${n}. In the middle column, {o|${b}} and {b|${a}} are added together.`, `Pourquoi ça marche ? 11, c'est 10 + 1, donc on additionne ${n}0 et ${n}. Dans la colonne du milieu, {o|${b}} et {b|${a}} s'ajoutent.`);
+        return s;
+    },
+
+    // 35² or 35 × 35
+    fiveSquared({ a }, asProduct) {
+        const s = new Scene(), n = a * 10 + 5, f = a * (a + 1), name = asProduct ? `${n} × ${n}` : `${n}²`;
+        s.question(asProduct ? [["q1", a, "b"], ["q2", 5, "o", G], ["q3", "×", "m"], ["q4", a, "b"], ["q5", 5, "o", G]] : [["q1", a, "b"], ["q2", 5, "o", G], ["q3", "²", "w", G]])
+         .step(asProduct ? `Let's find ${name}. Both numbers are the same, and they end in 5.` : `Let's find ${name}, which means ${n} × ${n}.`, asProduct ? `Calculons ${name}. Les deux nombres sont égaux et se terminent par 5.` : `Calculons ${name}, c'est-à-dire ${n} × ${n}.`);
+        s.put("E", 25, 620, 430, "o", 140, { from: "q2" }).put("gap", "?", 440, 430, "m", 110, { slot: 1 })
+         .step(`The number ends in {o|5}, and {o|5} × {o|5} = {o|25}. So the answer always ends in {o|25}.`, `Le nombre se termine par {o|5}, et {o|5} × {o|5} = {o|25}. Donc la réponse se termine toujours par {o|25}.`);
+        s.row(235, 120, [["f1", a, "b", { from: "q1" }], ["ar", "→", "m"], ["f2", a + 1, "v"]])
+         .step(`Now look at the front digit, {b|${a}}. The next number after it is {v|${a + 1}}.`, `Regarde maintenant le premier chiffre, {b|${a}}. Le nombre suivant est {v|${a + 1}}.`);
+        s.del("ar").row(235, 120, [["f1", a, "b"], ["fx", "×", "m"], ["f2", a + 1, "v"], ["fe", "=", "m"], ["F", f, "b"]]).glow("F")
+         .step(`Multiply them: {b|${a}} × {v|${a + 1}} = {b|${f}}. This is the front of the answer.`, `Multiplie-les : {b|${a}} × {v|${a + 1}} = {b|${f}}. C'est le début de la réponse.`);
+        s.final([["F", f, "b"], ["E", 25, "o", G]], `Write {b|${f}}, then {o|25}. So ${name} = {g|${n * n}}.`, `Écris {b|${f}}, puis {o|25}. Donc ${name} = {g|${n * n}}.`);
+        whyArea(s, a, 5, 5); return s;
+    },
+
+    // 345 ÷ 5
+    divide5({ n }) {
+        const s = new Scene(), f = Math.floor(n / 10), u = n % 10, d = f * 2, ans = n / 5;
+        s.question([["q1", f, "b"], ["q2", u, "o", G], ["q3", "÷", "m"], ["q4", 5, "w"]]).step(`Let's divide ${n} ÷ 5 quickly.`, `Calculons ${n} ÷ 5 rapidement.`);
+        s.put("f", f, 450, 240, "b", 140, { from: "q1" }).dim("q2").step(`Cover the last digit, {o|${u}}. We are left with {b|${f}}.`, `Cache le dernier chiffre, {o|${u}}. Il reste {b|${f}}.`);
+        s.row(240, 130, [["f", f, "b"], ["x", "×", "m"], ["x2", 2, "w"], ["e", "=", "m"], ["d", d, "v"]]).step(`Double it: {b|${f}} × 2 = {v|${d}}.`, `Double-le : {b|${f}} × 2 = {v|${d}}.`);
+        delete s.now.q2.dim; s.glow("q2");
+        if (u === 5) s.row(410, 130, [["d2", d, "v", { from: "d" }], ["p", "+", "m"], ["o1", 1, "o", { from: "q2" }], ["e2", "=", "m"], ["A", ans, "g"]])
+            .step(`The digit we covered was {o|5}, so we add {o|1}: {v|${d}} + {o|1} = {g|${ans}}.`, `Le chiffre caché était {o|5}, donc on ajoute {o|1} : {v|${d}} + {o|1} = {g|${ans}}.`);
+        else s.put("A", ans, 450, 410, "g", 130, { from: "d" }).step(`The digit we covered was {o|0}, so there is nothing to add. We keep {g|${ans}}.`, `Le chiffre caché était {o|0}, donc il n'y a rien à ajouter. On garde {g|${ans}}.`);
+        s.final([["A", ans, "g"]], `So ${n} ÷ 5 = {g|${ans}}.`, `Donc ${n} ÷ 5 = {g|${ans}}.`);
+        whyLines(s, [[[n, "w"], ["×", "m"], [2, "w"], ["=", "m"], [n * 2, "v"]], [[n * 2, "v"], ["÷", "m"], [10, "w"], ["=", "m"], [ans, "g"]]],
+            `Why does it work? 5 is half of 10. So dividing by 5 is the same as doubling, then dividing by 10.` + (u === 5 ? ` The covered {o|5} doubles to 10, and that gives the extra 1.` : ``), `Pourquoi ça marche ? 5 est la moitié de 10. Diviser par 5, c'est donc doubler, puis diviser par 10.` + (u === 5 ? ` Le double du {o|5} caché est 10, ce qui donne le 1 en plus.` : ``));
+        return s;
+    },
+
+    // 347 × 2
+    double({ n }) {
+        const s = new Scene(), f = Math.floor(n / 10), u = n % 10, d = f * 2;
+        s.question([["q1", f, "b"], ["q2", u, "o", G], ["q3", "×", "m"], ["q4", 2, "w"]]).step(`Let's double ${n}, one easy piece at a time.`, `Doublons ${n}, une partie facile à la fois.`);
+        s.put("f", f, 240, 225, "b", 120, { from: "q1" }).put("u", u, 670, 225, "o", 120, { from: "q2" }).step(`Separate the last digit. We get {b|${f}} and {o|${u}}.`, `Sépare le dernier chiffre. On obtient {b|${f}} et {o|${u}}.`);
+        s.row(225, 72, [["f", f, "b"], ["x", "×", "m"], ["x2", 2, "w"], ["e", "=", "m"], ["d", d, "b"]], 235, 400).step(`Double the front part: {b|${f}} × 2 = {b|${d}}.`, `Double la première partie : {b|${f}} × 2 = {b|${d}}.`);
+        s.row(345, 110, [["D", d, "b", { from: "d" }], ["Z", 0, "v", G]], 235, 400).glow("Z").step(`Attach a {v|0} to it. We get {b|${d * 10}}.`, `Écris un {v|0} à droite. On obtient {b|${d * 10}}.`);
+        s.row(225, 72, [["u", u, "o"], ["v", "×", "m"], ["v2", 2, "w"], ["ve", "=", "m"], ["vd", u * 2, "o"]], 670, 380).put("U", u * 2, 670, 345, "o", 110, { from: "vd" })
+         .step(`Now double the last digit: {o|${u}} × 2 = {o|${u * 2}}.`, `Double maintenant le dernier chiffre : {o|${u}} × 2 = {o|${u * 2}}.`);
+        s.row(470, 110, [["a1", d * 10, "b", { from: "D" }], ["a2", "+", "m"], ["a3", u * 2, "o", { from: "U" }], ["a4", "=", "m"], ["A", n * 2, "g"]])
+         .step(`Add the two results: {b|${d * 10}} + {o|${u * 2}} = {g|${n * 2}}.`, `Additionne les deux résultats : {b|${d * 10}} + {o|${u * 2}} = {g|${n * 2}}.`);
+        s.final([["A", n * 2, "g"]], `So ${n} × 2 = {g|${n * 2}}.`, `Donc ${n} × 2 = {g|${n * 2}}.`);
+        whyLines(s, [[[n, "w"], ["=", "m"], [f * 10, "b"], ["+", "m"], [u, "o"]], [[d * 10, "b"], ["+", "m"], [u * 2, "o"], ["=", "m"], [n * 2, "g"]]],
+            `Why does it work? ${n} is {b|${f * 10}} + {o|${u}}. We double each part, then put them back together.`, `Pourquoi ça marche ? ${n}, c'est {b|${f * 10}} + {o|${u}}. On double chaque partie, puis on les additionne.`);
+        return s;
+    },
+
+    // 7 × 66 = 7 × 6 × 11
+    doubleDigit({ v, d }) {
+        const s = new Scene(), M = d * 11, k = v * d, x = Math.floor(k / 10), y = k % 10, m = x + y, ans = v * M, one = k < 10, carry = m > 9;
+        s.question([["q1", v, "b"], ["q2", "×", "m"], ["q3", M, "o"]]).step(`Let's multiply ${v} × ${M}.`, `Calculons ${v} × ${M}.`);
+        s.row(225, 120, [["a", v, "b", { from: "q1" }], ["x1", "×", "m"], ["b", d, "o", { from: "q3" }], ["x2", "×", "m"], ["c", 11, "w", { from: "q3" }]])
+         .step(`Split {o|${M}} into {o|${d}} × 11.`, `Décompose {o|${M}} en {o|${d}} × 11.`);
+        s.del("a", "x1", "b").row(225, 120, [["k", k, "v"], ["x2", "×", "m"], ["c", 11, "w"]]).glow("k").step(`First, {b|${v}} × {o|${d}} = {v|${k}}. Now we only need {v|${k}} × 11.`, `D'abord, {b|${v}} × {o|${d}} = {v|${k}}. Il reste à calculer {v|${k}} × 11.`);
+        if (one) {
+            s.put("A1", k, 400, 410, "v", 140, { from: "k" }).put("A2", k, 500, 410, "v", 140, { from: "k" }).step(`One digit times 11 is easy: just write the digit twice.`, `Un seul chiffre fois 11, c'est facile : on écrit le chiffre deux fois.`);
+            s.final([["A1", k, "v"], ["A2", k, "v", G]], `So ${v} × ${M} = {g|${ans}}.`, `Donc ${v} × ${M} = {g|${ans}}.`);
+        } else {
+            s.put("L", x, 150, 390, "b", 130, { from: "k" }).put("R", y, 750, 390, "o", 130, { from: "k" })
+             .row(390, 76, [["m1", x, "b"], ["m2", "+", "m"], ["m3", y, "o"], ["m4", "=", "m"], ["m5", m, "v"]], 450, 330)
+             .step(`Use the 11 trick. Open the digits {b|${x}} and {o|${y}}, and put their sum in the middle: {b|${x}} + {o|${y}} = {v|${m}}.`, `Utilise l'astuce du 11. Écarte les chiffres {b|${x}} et {o|${y}}, et place leur somme au milieu : {b|${x}} + {o|${y}} = {v|${m}}.`);
+            if (carry) s.del("m*").put("L", x + 1, 240, 390, "b", 130).put("R", y, 660, 390, "o", 130).put("mid", m - 10, 450, 390, "v", 130).glow("L", "mid")
+                .step(`${m} has two digits. Write {v|${m - 10}} and carry {p|1} to the front: {b|${x}} + {p|1} = {b|${x + 1}}.`, `${m} a deux chiffres. Écris {v|${m - 10}} et retiens {p|1} pour le premier chiffre : {b|${x}} + {p|1} = {b|${x + 1}}.`);
+            else s.del("m*").put("mid", m, 450, 390, "v", 130);
+            s.final([["L", x + (carry ? 1 : 0), "b"], ["mid", m % 10, "v", G], ["R", y, "o", G]], `So ${v} × ${M} = {g|${ans}}.`, `Donc ${v} × ${M} = {g|${ans}}.`);
+        }
+        whyLines(s, [[[v, "b"], ["×", "m"], [d, "o"], ["×", "m"], [11, "w"]], [[k, "v"], ["×", "m"], [11, "w"], ["=", "m"], [ans, "g"]]],
+            `Why does it work? {o|${M}} and {o|${d}} × 11 are the same number. We just do the easy multiplication first.`, `Pourquoi ça marche ? {o|${M}} et {o|${d}} × 11 sont le même nombre. On fait simplement la multiplication facile en premier.`);
+        return s;
+    },
+
+    // 47 × 101, and 23 × 303 = (23 × 3) × 101
+    times101({ v, f }) {
+        const s = new Scene(), M = 101 * f, k = v * f, ans = v * M;
+        s.question([["q1", v, "b"], ["q2", "×", "m"], ["q3", M, "w"]]).step(`Let's multiply ${v} × ${M}.`, `Calculons ${v} × ${M}.`);
+        if (f > 1) {
+            s.row(225, 110, [["a", v, "b", { from: "q1" }], ["x1", "×", "m"], ["b", f, "o", { from: "q3" }], ["x2", "×", "m"], ["c", 101, "w", { from: "q3" }]])
+             .step(`Split ${M} into {o|${f}} × 101.`, `Décompose ${M} en {o|${f}} × 101.`);
+            s.del("a", "x1", "b").row(225, 110, [["k", k, "v"], ["x2", "×", "m"], ["c", 101, "w"]]).glow("k").step(`First, {b|${v}} × {o|${f}} = {v|${k}}. Now we need {v|${k}} × 101.`, `D'abord, {b|${v}} × {o|${f}} = {v|${k}}. Il reste à calculer {v|${k}} × 101.`);
+        }
+        const src = f > 1 ? "k" : "q1";
+        s.put("A1", k, 330, 400, "b", 150, { from: src }).step(`To multiply by 101, write the number once: {b|${k}}.`, `Pour multiplier par 101, écris le nombre une fois : {b|${k}}.`);
+        s.put("A2", k, 570, 400, "o", 150, { from: src }).step(`Then write it again beside it: {o|${k}}.`, `Puis écris-le encore une fois à côté : {o|${k}}.`);
+        s.final([["A1", k, "b"], ["A2", k, "o", G]], `So ${v} × ${M} = {g|${ans}}.`, `Donc ${v} × ${M} = {g|${ans}}.`);
+        s.clear().column([["", k + "00", "bbmm"], ["+", k, "oo"], ["", k * 101, "bboo"]])
+         .step(`Why does it work? 101 is 100 + 1, so we add {b|${k}00} and {o|${k}}. The digits never overlap, so they sit side by side.`, `Pourquoi ça marche ? 101, c'est 100 + 1, donc on additionne {b|${k}00} et {o|${k}}. Les chiffres ne se mélangent jamais, ils restent côte à côte.`);
+        return s;
+    },
+
+    // 35 × 4
+    times4({ n }) {
+        const s = new Scene(), d = n * 2;
+        s.question([["q1", n, "b"], ["q2", "×", "m"], ["q3", 4, "o"]]).step(`Let's multiply ${n} × 4.`, `Calculons ${n} × 4.`);
+        s.row(225, 120, [["a", n, "b", { from: "q1" }], ["x1", "×", "m"], ["b", 2, "o", { from: "q3" }], ["x2", "×", "m"], ["c", 2, "o", { from: "q3" }]]).step(`4 is {o|2} × {o|2}, so we can double two times.`, `4, c'est {o|2} × {o|2}. On peut donc doubler deux fois.`);
+        s.del("a", "x1", "b").row(225, 120, [["k", d, "v"], ["x2", "×", "m"], ["c", 2, "o"]]).glow("k").step(`Double once: {b|${n}} × {o|2} = {v|${d}}. It ends in zero, so it is easy.`, `Double une fois : {b|${n}} × {o|2} = {v|${d}}. Le résultat se termine par zéro, donc c'est facile.`);
+        s.put("A", d * 2, 450, 400, "g", 150, { from: "k" }).step(`Double again: {v|${d}} × {o|2} = {g|${d * 2}}.`, `Double encore : {v|${d}} × {o|2} = {g|${d * 2}}.`);
+        s.final([["A", d * 2, "g"]], `So ${n} × 4 = {g|${d * 2}}.`, `Donc ${n} × 4 = {g|${d * 2}}.`);
+        whyLines(s, [[[n, "b"], ["×", "m"], [2, "o"], ["×", "m"], [2, "o"]], [[d, "v"], ["×", "m"], [2, "o"], ["=", "m"], [d * 2, "g"]]],
+            `Why does it work? Doubling a number that ends in 5 always gives a number that ends in 0. Then the second doubling is simple.`, `Pourquoi ça marche ? Le double d'un nombre qui se termine par 5 se termine toujours par 0. Le deuxième double devient alors très simple.`);
+        return s;
+    },
+
+    // 43 × 47 : same tens, ones add to 10
+    sameTens({ t, o1, o2 }) {
+        const s = new Scene(), A = t * 10 + o1, B = t * 10 + o2, f = t * (t + 1), k = o1 * o2;
+        s.question([["q1", t, "b"], ["q2", o1, "o", G], ["q3", "×", "m"], ["q4", t, "b"], ["q5", o2, "o", G]]).step(`Let's multiply ${A} × ${B}.`, `Calculons ${A} × ${B}.`);
+        s.glow("q1", "q4").row(240, 110, [["h1", o1, "o", { from: "q2" }], ["h2", "+", "m"], ["h3", o2, "o", { from: "q5" }], ["h4", "=", "m"], ["h5", 10, "o"]])
+         .step(`Check first. The tens digits are both {b|${t}}, and the ones digits add up to 10. So we can use the trick.`, `Vérifie d'abord. Les chiffres des dizaines sont tous les deux {b|${t}}, et la somme des unités est 10. On peut utiliser l'astuce.`);
+        s.del("h*").row(230, 110, [["f1", t, "b", { from: "q1" }], ["ar", "→", "m"], ["f2", t + 1, "v"]]).step(`Take the tens digit, {b|${t}}. The next number is {v|${t + 1}}.`, `Prends le chiffre des dizaines, {b|${t}}. Le nombre suivant est {v|${t + 1}}.`);
+        s.del("ar").row(230, 110, [["f1", t, "b"], ["fx", "×", "m"], ["f2", t + 1, "v"], ["fe", "=", "m"], ["F", f, "b"]]).glow("F").step(`Multiply them: {b|${t}} × {v|${t + 1}} = {b|${f}}. This is the front of the answer.`, `Multiplie-les : {b|${t}} × {v|${t + 1}} = {b|${f}}. C'est le début de la réponse.`);
+        s.row(400, 110, [["b1", o1, "o", { from: "q2" }], ["bx", "×", "m"], ["b2", o2, "o", { from: "q5" }], ["be", "=", "m"], ["E", two(k), "o"]]).glow("E")
+         .step(`Now multiply the ones: {o|${o1}} × {o|${o2}} = {o|${k}}.` + (k < 10 ? ` The back needs two digits, so we write {o|${two(k)}}.` : ` This is the back of the answer.`), `Multiplie maintenant les unités : {o|${o1}} × {o|${o2}} = {o|${k}}.` + (k < 10 ? ` La fin doit avoir deux chiffres, donc on écrit {o|${two(k)}}.` : ` C'est la fin de la réponse.`));
+        s.final([["F", f, "b"], ["E", two(k), "o", G]], `Join the two parts. So ${A} × ${B} = {g|${A * B}}.`, `Assemble les deux parties. Donc ${A} × ${B} = {g|${A * B}}.`);
+        whyArea(s, t, o1, o2); return s;
+    },
+
+    // 13 × 16
+    teens({ a, b }) {
+        const s = new Scene(), x = a - 10, y = b - 10, m = a + y;
+        s.question([["q1", 1, "b"], ["q2", x, "o", G], ["q3", "×", "m"], ["q4", 1, "b"], ["q5", y, "o", G]]).step(`Let's multiply two teen numbers: ${a} × ${b}.`, `Multiplions deux nombres entre 11 et 19 : ${a} × ${b}.`);
+        s.row(225, 110, [["a1", a, "b", { from: "q2" }], ["a2", "+", "m"], ["a3", y, "o", { from: "q5" }], ["a4", "=", "m"], ["S", m, "b"]])
+         .step(`Take all of the first number, {b|${a}}, and add the ones digit of the second: {b|${a}} + {o|${y}} = {b|${m}}.`, `Prends le premier nombre en entier, {b|${a}}, et ajoute le chiffre des unités du second : {b|${a}} + {o|${y}} = {b|${m}}.`);
+        s.del("a*").row(225, 110, [["S", m, "b"], ["Z", 0, "v", G]]).glow("Z").step(`Multiply by 10. Just attach a {v|0}: {b|${m * 10}}.`, `Multiplie par 10. Il suffit d'écrire un {v|0} à droite : {b|${m * 10}}.`);
+        s.row(345, 110, [["b1", x, "o", { from: "q2" }], ["b2", "×", "m"], ["b3", y, "o", { from: "q5" }], ["b4", "=", "m"], ["U", x * y, "o"]]).step(`Now multiply the ones digits: {o|${x}} × {o|${y}} = {o|${x * y}}.`, `Multiplie maintenant les chiffres des unités : {o|${x}} × {o|${y}} = {o|${x * y}}.`);
+        s.row(470, 110, [["d1", m * 10, "b", { from: "S" }], ["d2", "+", "m"], ["d3", x * y, "o", { from: "U" }], ["d4", "=", "m"], ["A", a * b, "g"]]).step(`Add them: {b|${m * 10}} + {o|${x * y}} = {g|${a * b}}.`, `Additionne-les : {b|${m * 10}} + {o|${x * y}} = {g|${a * b}}.`);
+        s.final([["A", a * b, "g"]], `So ${a} × ${b} = {g|${a * b}}.`, `Donc ${a} × ${b} = {g|${a * b}}.`);
+        whyArea(s, 1, x, y); return s;
+    },
+
+    // 86 × 5 and 347 × 5 : take half, then times 10
+    times5({ n }) {
+        const s = new Scene(), h = n / 2, odd = n % 2 === 1;
+        s.question([["q1", n, "b"], ["q2", "×", "m"], ["q3", 5, "o"]]).step(`Let's multiply ${n} × 5.`, `Calculons ${n} × 5.`);
+        s.row(230, 110, [["a", 5, "o", { from: "q3" }], ["b", "=", "m"], ["c", 10, "o"], ["d", "÷", "m"], ["e", 2, "w"]]).step(`Remember: {o|5} is half of {o|10}. So we take half of our number, then multiply by 10.`, `Rappelle-toi : {o|5} est la moitié de {o|10}. On prend donc la moitié du nombre, puis on multiplie par 10.`);
+        s.clear().put("H", dec(h), 235, 260, "v", 120, { from: "q1" }).put("H2", dec(h), 665, 260, "v", 120, { from: "q1" })
+         .step(`Cut {b|${n}} into two equal halves. Half of {b|${n}} is {v|${h}}.` + (odd ? ` The number is odd, so the half ends in point 5.` : ``), `Partage {b|${n}} en deux parties égales. La moitié de {b|${n}} est {v|${dec(h)}}.` + (odd ? ` Le nombre est impair, donc sa moitié se termine par virgule 5.` : ``));
+        if (odd) s.del("H2").row(300, 140, [["H", dec(h), "v"], ["x", "×", "m"], ["y", 10, "o"], ["z", "=", "m"], ["A", h * 10, "g"]]).step(`Multiply by 10. The decimal point moves one place to the right: {v|${h}} becomes {g|${h * 10}}.`, `Multiplie par 10. La virgule avance d'un rang vers la droite : {v|${dec(h)}} devient {g|${h * 10}}.`);
+        else s.del("H2").row(300, 150, [["H", h, "v"], ["Z", 0, "o", G]]).glow("Z").step(`Multiply by 10. Just attach a {o|0}: {v|${h}} becomes {g|${h * 10}}.`, `Multiplie par 10. Il suffit d'écrire un {o|0} à droite : {v|${h}} devient {g|${h * 10}}.`);
+        s.final(odd ? [["A", n * 5, "g"]] : [["H", h, "g"], ["Z", 0, "g", G]], `So ${n} × 5 = {g|${n * 5}}.`, `Donc ${n} × 5 = {g|${n * 5}}.`);
+        whyLines(s, [[[n, "b"], ["×", "m"], [10, "o"], ["=", "m"], [n * 10, "v"]], [[n * 10, "v"], ["÷", "m"], [2, "w"], ["=", "m"], [n * 5, "g"]]],
+            `Why does it work? Five times a number is half of ten times that number. Halving first or halving last gives the same answer.`, `Pourquoi ça marche ? Cinq fois un nombre, c'est la moitié de dix fois ce nombre. Prendre la moitié au début ou à la fin donne le même résultat.`);
+        return s;
+    },
+
+    // 1000 − 346 : all from 9, the last from 10
+    complement({ base, n }) {
+        const s = new Scene(), d = [...String(n)].map(Number), L = d.length, X = i => 450 + (i - (L - 1) / 2) * 190, ans = String(base - n);
+        const r = d.map((c, i) => (i === L - 1 ? 10 : 9) - c), places = L === 3 ? ["hundreds", "tens", "ones"] : ["tens", "ones"];
+        s.question([["q1", base, "b"], ["q2", "−", "m"], ...d.map((c, i) => ["qd" + i, c, "o", i ? G : {}])]).step(`Let's find ${base} − ${n} without any borrowing.`, `Calculons ${base} − ${n} sans aucune retenue.`);
+        d.forEach((c, i) => s.put("n" + i, i === L - 1 ? 10 : 9, X(i), 205, i === L - 1 ? "v" : "b", 100, { from: "q1" }));
+        s.step(`The rule is: all from {b|9}, and the last from {v|10}. So we rewrite ${base} as ` + (L === 3 ? `{b|9}, {b|9} and {v|10}.` : `{b|9} and {v|10}.`), `La règle : tous à partir de {b|9}, et le dernier à partir de {v|10}. On remplace donc ${base} par ` + (L === 3 ? `{b|9}, {b|9} et {v|10}.` : `{b|9} et {v|10}.`));
+        d.forEach((c, i) => s.put("m" + i, c, X(i), 315, "o", 100, { from: "qd" + i }));
+        s.area("ln", X(0) - 90, 378, X(L - 1) - X(0) + 180, 6, "m").step(`Put the digits of {o|${n}} underneath.`, `Écris les chiffres de {o|${n}} en dessous.`);
+        d.forEach((c, i) => {
+            const last = i === L - 1;
+            s.put("r" + i, r[i], X(i), 455, "g", 120, { from: "m" + i }).glow("n" + i, "m" + i)
+             .step((last ? `The last digit, from 10: {v|10}` : `From 9: {b|9}`) + ` − {o|${c}} = {g|${r[i]}}.`, (last ? `Le dernier chiffre, à partir de 10 : {v|10}` : `À partir de 9 : {b|9}`) + ` − {o|${c}} = {g|${r[i]}}.`);
+        });
+        const lead = r.findIndex(z => z > 0);
+        s.final(r.map((z, i) => ["r" + i, z, "g", i > lead ? G : {}]).slice(lead), (lead > 0 ? `We don't write a zero at the front. ` : ``) + `So ${base} − ${n} = {g|${ans}}.`, (lead > 0 ? `On n'écrit pas de zéro au début. ` : ``) + `Donc ${base} − ${n} = {g|${ans}}.`);
+        const val = places.map((p, i) => i === L - 1 ? 10 : 9 * 10 ** (L - 1 - i));
+        whyLines(s, [val.flatMap((z, i) => [...(i ? [["+", "m"]] : []), [z, i === L - 1 ? "v" : "b"]]), [["=", "m"], [base, "w"]]],
+            `Why does it work? ` + places.map((p, i) => i === L - 1 ? `and 10 ones` : `9 ${p}`).join(L === 3 ? ", " : " ") + ` make exactly ${base}. The borrowing is already done for us.`,
+            `Pourquoi ça marche ? ` + (L === 3 ? `9 centaines, 9 dizaines et 10 unités` : `9 dizaines et 10 unités`) + ` font exactement ${base}. Les retenues sont déjà faites pour nous.`);
+        return s;
+    },
+
+    // 34 × 74 : same ones, tens add to 10
+    sameOnes({ u, t1, t2 }) {
+        const s = new Scene(), A = t1 * 10 + u, B = t2 * 10 + u, p = t1 * t2, f = p + u, k = u * u;
+        s.question([["q1", t1, "b"], ["q2", u, "o", G], ["q3", "×", "m"], ["q4", t2, "b"], ["q5", u, "o", G]]).step(`Let's multiply ${A} × ${B}.`, `Calculons ${A} × ${B}.`);
+        s.glow("q2", "q5").row(240, 110, [["h1", t1, "b", { from: "q1" }], ["h2", "+", "m"], ["h3", t2, "b", { from: "q4" }], ["h4", "=", "m"], ["h5", 10, "b"]])
+         .step(`Check first. The ones digits are both {o|${u}}, and the tens digits add up to 10. So we can use the trick.`, `Vérifie d'abord. Les chiffres des unités sont tous les deux {o|${u}}, et la somme des dizaines est 10. On peut utiliser l'astuce.`);
+        s.del("h*").row(225, 110, [["f1", t1, "b", { from: "q1" }], ["f2", "×", "m"], ["f3", t2, "b", { from: "q4" }], ["f4", "=", "m"], ["P", p, "b"]]).step(`Multiply the tens digits: {b|${t1}} × {b|${t2}} = {b|${p}}.`, `Multiplie les chiffres des dizaines : {b|${t1}} × {b|${t2}} = {b|${p}}.`);
+        s.del("f*").row(225, 110, [["P", p, "b"], ["g1", "+", "m"], ["g2", u, "o", { from: "q2" }], ["g3", "=", "m"], ["F", f, "v"]]).glow("F").step(`Add the ones digit: {b|${p}} + {o|${u}} = {v|${f}}. This is the front of the answer.`, `Ajoute le chiffre des unités : {b|${p}} + {o|${u}} = {v|${f}}. C'est le début de la réponse.`);
+        s.row(400, 110, [["b1", u, "o", { from: "q2" }], ["bx", "×", "m"], ["b2", u, "o", { from: "q5" }], ["be", "=", "m"], ["E", two(k), "o"]]).glow("E")
+         .step(`Now multiply the ones: {o|${u}} × {o|${u}} = {o|${k}}.` + (k < 10 ? ` The back needs two digits, so we write {o|${two(k)}}.` : ` This is the back of the answer.`), `Multiplie maintenant les unités : {o|${u}} × {o|${u}} = {o|${k}}.` + (k < 10 ? ` La fin doit avoir deux chiffres, donc on écrit {o|${two(k)}}.` : ` C'est la fin de la réponse.`));
+        s.final([["F", f, "v"], ["E", two(k), "o", G]], `Join the two parts. So ${A} × ${B} = {g|${A * B}}.`, `Assemble les deux parties. Donc ${A} × ${B} = {g|${A * B}}.`);
+        whyLines(s, [[[t1 * 10, "b"], ["×", "m"], [t2 * 10, "b"], ["=", "m"], [p * 100, "b"]], [[u, "o"], ["×", "m"], [100, "w"], ["=", "m"], [u * 100, "v"]], [[u, "o"], ["×", "m"], [u, "o"], ["=", "m"], [k, "o"]], [["=", "m"], [A * B, "g"]]],
+            `Why does it work? {o|${u}} multiplies {b|${t1 * 10}} and also {b|${t2 * 10}}, which make 100 together. That adds {v|${u * 100}}, so {o|${u}} joins the hundreds.`, `Pourquoi ça marche ? {o|${u}} multiplie {b|${t1 * 10}} et aussi {b|${t2 * 10}}, qui font 100 ensemble. Cela ajoute {v|${u * 100}}, donc {o|${u}} rejoint les centaines.`);
+        return s;
+    },
+
+    // 347 × 11 : add neighbors from right to left
+    longEleven({ n }) {
+        const s = new Scene(), d = [...String(n)].map(Number), DX = [300, 450, 600], SX = [225, 375, 525, 675], SY = 425;
+        const s2 = d[1] + d[2], c2 = s2 > 9 ? 1 : 0, s1 = d[0] + d[1] + c2, c1 = s1 > 9 ? 1 : 0, r = [d[0] + c1, s1 % 10, s2 % 10, d[2]];
+        const col = ["b", "v", "o"];
+        const fill = (i, from) => { s.del("r" + i, "ar*").put("r" + i, r[i], SX[i], SY, "g", 120, { from }); };
+        const carry = (i, on) => { if (on) s.put("k" + i, "+1", SX[i], 330, "p", 56, { from: "r" + (i + 1) }); };
+        s.question([["q0", d[0], "b"], ["q1", d[1], "v", G], ["q2", d[2], "o", G], ["qx", "×", "m"], ["qe", 11, "w"]]).step(`Let's multiply ${n} × 11.`, `Calculons ${n} × 11.`);
+        d.forEach((c, i) => s.put("d" + i, c, DX[i], 225, col[i], 120, { from: "q" + i }));
+        SX.forEach((x, i) => s.put("r" + i, "?", x, SY, "m", 90, { slot: 1 }));
+        s.step(`Spread out the digits. The answer has four places, and we fill them from right to left.`, `Écarte les chiffres. La réponse a quatre places, et on les remplit de droite à gauche.`);
+        fill(3, "d2"); s.arrow("ar1", "d2", "r3", "o").step(`The last digit, {o|${d[2]}}, comes straight down.`, `Le dernier chiffre, {o|${d[2]}}, descend directement.`);
+        fill(2, "d1"); s.arrow("ar1", "d1", "r2", "v").arrow("ar2", "d2", "r2", "o"); carry(1, c2);
+        s.step(`Add the neighbors: {v|${d[1]}} + {o|${d[2]}} = ${s2}.` + (c2 ? ` Write {g|${r[2]}} and carry {p|1}.` : ``), `Additionne les voisins : {v|${d[1]}} + {o|${d[2]}} = ${s2}.` + (c2 ? ` Écris {g|${r[2]}} et retiens {p|1}.` : ``));
+        fill(1, "d0"); s.arrow("ar1", "d0", "r1", "b").arrow("ar2", "d1", "r1", "v"); carry(0, c1);
+        s.step(`Next neighbors: {b|${d[0]}} + {v|${d[1]}}` + (c2 ? ` + {p|1}` : ``) + ` = ${s1}.` + (c1 ? ` Write {g|${r[1]}} and carry {p|1}.` : ``), `Les voisins suivants : {b|${d[0]}} + {v|${d[1]}}` + (c2 ? ` + {p|1}` : ``) + ` = ${s1}.` + (c1 ? ` Écris {g|${r[1]}} et retiens {p|1}.` : ``));
+        fill(0, "d0"); s.arrow("ar1", "d0", "r0", "b");
+        s.step(c1 ? `The front digit takes the carry: {b|${d[0]}} + {p|1} = {g|${r[0]}}.` : `The front digit, {b|${d[0]}}, comes straight down.`,
+            c1 ? `Le premier chiffre reçoit la retenue : {b|${d[0]}} + {p|1} = {g|${r[0]}}.` : `Le premier chiffre, {b|${d[0]}}, descend directement.`);
+        s.final(r.map((z, i) => ["r" + i, z, "g", i ? G : {}]), `So ${n} × 11 = {g|${n * 11}}.`, `Donc ${n} × 11 = {g|${n * 11}}.`);
+        s.clear().column([["", n + "0", "bvom"], ["+", n, "bvo"], ["", n * 11, "gggg"]])
+         .step(`Why does it work? 11 is 10 + 1, so we add ${n}0 and ${n}. In the middle columns, each digit meets its neighbor.`, `Pourquoi ça marche ? 11, c'est 10 + 1, donc on additionne ${n}0 et ${n}. Dans les colonnes du milieu, chaque chiffre rencontre son voisin.`);
+        return s;
+    }
+};
+
+// Which tutorial belongs to which trick
+const TUTOR_OF = {
+    g6_m11_nc: TUTORS.eleven, g6_m11_wc: TUTORS.eleven, g6_e5_sq: p => TUTORS.fiveSquared(p, false), g6_d5: TUTORS.divide5, g6_m2: TUTORS.double,
+    g6_m22_99: TUTORS.doubleDigit, g6_m101: TUTORS.times101, g7_me5: TUTORS.times4, g7_st_o10: TUTORS.sameTens, g7_teens: TUTORS.teens,
+    g7_even5: TUTORS.times5, g8_n5: p => TUTORS.fiveSquared(p, true), g8_comp: TUTORS.complement, g8_su_t10: TUTORS.sameOnes,
+    g8_3d11: TUTORS.longEleven, g8_big5: TUTORS.times5, g8_m101_202: TUTORS.times101
+};
+</script>
+
+<!-- ==================================================================
+     PART 4 - THE PLAYER: animation, voice and controls
+     ================================================================== -->
+<script>
+const $ = id => document.getElementById(id);
+const tut = { key: null, example: null, steps: [], i: 0, playing: false, run: 0 };   // "run" cancels old timers
+const live = {};                                                                    // numbers now on the stage
+const hue = c => `var(--c-${c})`;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- Captions: colored text for the eye, plain words for the voice ---------- */
+const captionHTML = t => t.replace(/\{(\w)\|([^}]*)\}/g, '<b class="c-$1">$2</b>');
+const SPOKEN = {
+    en: { "×": "times", "÷": "divided by", "−": "minus", "+": "plus", "=": "equals", "²": "squared", zero: "zero" },
+    fr: { "×": "fois", "÷": "divisé par", "−": "moins", "+": "plus", "=": "égale", "²": "au carré", zero: "zéro" }
+};
+const captionSpeech = t => t.replace(/\{\w\|([^}]*)\}/g, "$1").replace(/[×÷−+=²]/g, c => ` ${SPOKEN[LANG][c]} `)
+    .replace(/(^|[^\d.,])0(\d)\b/g, `$1${SPOKEN[LANG].zero} $2`).replace(/\s+/g, " ").replace(/ ([.,:?])/g, "$1");
+/* ---------- Draw one step: move what exists, add what is new, fade what is gone ---------- */
+function drawStep(items) {
+    const stage = $("stage"), svg = $("arrows");
+    for (const id in live) if (!items[id] || items[id].kind !== live[id].kind) {
+        const el = live[id].el; delete live[id];
+        el.style.opacity = 0; setTimeout(() => el.remove(), 550);
+    }
+    for (const id in items) {
+        const t = items[id]; let L = live[id];
+        if (t.kind === "a") {                                   // arrow
+            if (!L) { const el = document.createElementNS("http://www.w3.org/2000/svg", "line"); svg.appendChild(el); L = live[id] = { kind: "a", el }; el.getBoundingClientRect(); }
+            else { const el = L.el.cloneNode(); el.classList.remove("in"); L.el.replaceWith(el); L.el = el; el.getBoundingClientRect(); }
+            for (const k of ["x1", "y1", "x2", "y2"]) L.el.setAttribute(k, t[k]);
+            L.el.style.stroke = hue(t.color); L.el.classList.add("in");
+            continue;
+        }
+        if (t.kind === "r") {                                   // colored area or line
+            const css = el => Object.assign(el.style, { left: t.x + "px", top: t.y + "px", width: t.w + "px", height: t.h + "px", background: hue(t.color) });
+            if (!L) { const el = document.createElement("div"); el.className = "area"; css(el); if (t.h === 6) el.style.border = 0; stage.appendChild(el); L = live[id] = { kind: "r", el }; el.getBoundingClientRect(); }
+            css(L.el); L.el.style.opacity = 1;
+            continue;
+        }
+        const at = (x, y, k = 1) => `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${k})`;
+        if (!L) {                                               // new number: starts where it comes from
+            const el = document.createElement("div"); el.className = "tok"; el.appendChild(document.createElement("span"));
+            const fly = t.fx !== undefined;
+            el.style.transform = fly ? at(t.fx, t.fy) : at(t.x, t.y, .3);
+            el.style.fontSize = (fly ? t.fs : t.size) + "px"; el.style.color = hue(t.color);
+            stage.appendChild(el); L = live[id] = { kind: "t", el, text: t.text }; el.firstChild.textContent = t.text;
+            el.getBoundingClientRect();
+        }
+        const el = L.el;
+        if (L.text !== t.text) { L.text = t.text; el.firstChild.textContent = t.text; }
+        el.className = "tok" + (t.slot ? " slot" : ""); el.getBoundingClientRect();
+        if (t.glow) el.classList.add("glow");
+        el.style.transform = at(t.x, t.y); el.style.fontSize = t.size + "px"; el.style.color = hue(t.color); el.style.opacity = t.dim ? .18 : 1;
+    }
+}
+function wipeStage() { for (const id in live) { live[id].el.remove(); delete live[id]; } }
+
+// Fit the 900 × 540 stage to the screen
+function fitStage() {
+    const wrap = $("stage-wrap"), w = wrap.clientWidth; if (!w) return;
+    const rest = innerWidth > 700 ? 385 : 0, k = Math.min(w / 900, rest ? Math.max(.5, (innerHeight - rest) / 540) : 9);
+    wrap.style.height = 540 * k + "px";
+    $("stage").style.transform = `translateX(${(w - 900 * k) / 2}px) scale(${k})`;
+}
+addEventListener("resize", fitStage);
+document.addEventListener("fullscreenchange", () => { $("full-btn").textContent = document.fullscreenElement ? T("Exit full screen", "Quitter le plein écran") : T("Full screen", "Plein écran"); setTimeout(fitStage, 60); });
+function toggleFullscreen() { document.fullscreenElement ? document.exitFullscreen() : $("tutorial").requestFullscreen(); }
+if (!document.documentElement.requestFullscreen) $("full-btn").hidden = true;
+
+/* ---------- Voice: the browser's own reader ---------- */
+const synth = window.speechSynthesis || null;
+let voices = [], utter = null;
+const saved = { get(k) { try { return localStorage.getItem("mm_" + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem("mm_" + k, v); } catch {} } };
+
+function loadVoices() {
+    if (!synth) return;
+    const score = v => (/natural|online/i.test(v.name) ? 4 : 0) + (/google|samantha|aria|jenny|denise|amelie|thomas/i.test(v.name) ? 2 : 0) + (/en[-_]US|fr[-_]FR/i.test(v.lang) ? 1 : 0);
+    voices = synth.getVoices().filter(v => v.lang.toLowerCase().startsWith(LANG)).sort((a, b) => score(b) - score(a));
+    $("voice-pick").innerHTML = "";
+    voices.forEach((v, i) => $("voice-pick").add(new Option(v.name.replace(/Microsoft |Google /, ""), i)));
+    const old = voices.findIndex(v => v.name === saved.get("voice_" + LANG)); if (old > 0) $("voice-pick").value = old;
+    if (voices.length) $("voice-note").hidden = true;
+}
+if (synth) { loadVoices(); synth.addEventListener?.("voiceschanged", loadVoices); }
+function hush() { if (synth) synth.cancel(); }
+
+// Finishes when the sentence is finished. Without a voice, it waits long enough to read the caption.
+function speak(text) {
+    const rate = +$("speed-pick").value, words = text.split(" ").length, reading = (1200 + words * 330) / rate;
+    if (!$("voice-on").checked || !synth || !voices.length) return wait(reading);
+    return new Promise(done => {
+        const t0 = Date.now(); let timer;
+        const end = () => { clearTimeout(timer); done(); };
+        utter = new SpeechSynthesisUtterance(text);
+        const v = voices[+$("voice-pick").value] || voices[0];
+        utter.voice = v; utter.lang = v.lang; utter.rate = rate;
+        utter.onend = end;
+        utter.onerror = () => setTimeout(end, Math.max(0, reading - (Date.now() - t0)));
+        timer = setTimeout(end, reading * 2.2 + 4000);          // safety: never get stuck if the reader fails
+        hush(); setTimeout(() => synth.speak(utter), 80);
     });
 }
 
+/* ---------- Playing ---------- */
+function openTutorial(key, example) {
+    tut.key = key; tut.example = example || DATABASE[key].gen();
+    tut.steps = TUTOR_OF[key](tut.example.p).steps;
+    $("tut-title").textContent = titleOf(key);
+    $("dots").innerHTML = "";
+    tut.steps.forEach((_, i) => { const b = document.createElement("button"); b.setAttribute("aria-label", T("Go to step ", "Aller à l'étape ") + (i + 1)); b.onclick = () => play(i); $("dots").appendChild(b); });
+    changeView("tutorial"); fitStage(); wipeStage(); play(0);
+    if (synth && !voices.length) loadVoices();
+    setTimeout(() => { if (!voices.length) { $("voice-note").textContent = T("This browser has no English reader voice, so the lesson plays with captions only. Chrome or Edge usually has one.", "Ce navigateur n'a pas de voix française, donc la leçon passe avec le texte seulement. Chrome ou Edge en a généralement une."); $("voice-note").hidden = false; } }, 2500);
+}
+function showStep(i) {
+    tut.i = i;
+    drawStep(tut.steps[i].items);
+    $("caption").innerHTML = "<div>" + captionHTML(tut.steps[i].caption) + "</div>";
+    $("tut-count").textContent = T(`Step ${i + 1} of ${tut.steps.length}`, `Étape ${i + 1} sur ${tut.steps.length}`);
+    [...$("dots").children].forEach((d, k) => d.className = k < i ? "past" : k === i ? "now" : "");
+    $("prev-btn").disabled = i === 0; $("next-btn").disabled = i === tut.steps.length - 1;
+}
+function setPlaying(on, ended) {
+    tut.playing = on; $("play-btn").textContent = on ? "⏸ Pause" : T("▶ Play", "▶ Lire");
+    $("replay-btn").classList.toggle("primary", !!ended); $("new-btn").classList.toggle("primary", !!ended);
+}
+// Plays alone from step i to the end
+async function play(i) {
+    const run = ++tut.run; setPlaying(true);
+    for (; i < tut.steps.length; i++) {
+        showStep(i);
+        await Promise.all([speak(captionSpeech(tut.steps[i].caption)), wait(2200)]);
+        if (run !== tut.run) return;
+        await wait(600);
+        if (run !== tut.run) return;
+    }
+    setPlaying(false, true);
+    if ($("loop-on").checked) { await wait(1500); if (run === tut.run) newExample(); }
+}
+function pause() { tut.run++; hush(); setPlaying(false); }
+function togglePlay() { tut.playing ? pause() : play(tut.i === tut.steps.length - 1 ? 0 : tut.i); }
+function jumpStep(d) { const i = tut.i + d; if (i >= 0 && i < tut.steps.length) play(i); }
+function replayExample() { wipeStage(); play(0); }
+function newExample() {                                         // a different example of the same trick
+    let e, tries = 0; do e = DATABASE[tut.key].gen(); while (e.exp === tut.example.exp && ++tries < 20);
+    openTutorial(tut.key, e);
+}
+$("voice-on").onchange = $("speed-pick").onchange = () => { if (tut.playing) play(tut.i); };
+$("voice-pick").onchange = () => { saved.set("voice_" + LANG, voices[+$("voice-pick").value].name); if (tut.playing) play(tut.i); };
+document.addEventListener("visibilitychange", () => { if (document.hidden && tut.playing) pause(); });
+addEventListener("pagehide", hush);
+// Keyboard: Space = play/pause, arrows = steps, R = replay, N = new example
+addEventListener("keydown", e => {
+    if (!$("tutorial").classList.contains("active") || /SELECT|INPUT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); togglePlay(); }
+    if (e.key === "ArrowRight") jumpStep(1);
+    if (e.key === "ArrowLeft") jumpStep(-1);
+    if (e.key.toLowerCase() === "r") replayExample();
+    if (e.key.toLowerCase() === "n") newExample();
+});
+</script>
+
+<!-- ==================================================================
+     PART 5 - MENU AND QUIZ
+     ================================================================== -->
+<script>
+let currentChallenge = null, currentKey = null;
+
+// Called by the two buttons of the start screen
+function setLanguage(lang) {
+    LANG = lang; document.documentElement.lang = lang;
+    document.title = T("Mental Math Shortcuts Game", "Jeu des astuces de calcul mental");
+    document.querySelectorAll("[data-fr]").forEach(el => { el.dataset.en ??= el.textContent; el.textContent = el.dataset[lang]; });
+    ["g6", "g7", "g8"].forEach(g => buildMenu(g + "-container", SCHEMES[g], g));
+    loadVoices(); changeView("dashboard");
+}
+
+function buildMenu(domId, keys, standardPrefix) {
+    $(domId).innerHTML = "";
+    keys.forEach(k => {
+        const item = DATABASE[k]; if (!item) return;
+        const div = document.createElement("div"); div.className = "trick-item";
+        div.innerHTML = `<div class="trick-name"><span>${titleOf(k)}</span>${k.startsWith(standardPrefix) ? "" : '<span class="tag">' + T("Inherited", "Déjà vu") + '</span>'}</div>
+            <div class="trick-btns"><button class="btn primary">${T("▶ Watch", "▶ Regarder")}</button><button class="btn">${T("✎ Practice", "✎ S'exercer")}</button></div>`;
+        const [watch, practice] = div.querySelectorAll("button");
+        watch.setAttribute("aria-label", T("Watch: ", "Regarder : ") + titleOf(k)); practice.setAttribute("aria-label", T("Practice: ", "S'exercer : ") + titleOf(k));
+        watch.onclick = () => openTutorial(k); practice.onclick = () => initQuiz(k);
+        $(domId).appendChild(div);
+    });
+}
+
+// Turns the math and **bold** marks of the hints into normal text (no internet library needed)
+function mathText(t) {
+    return t.replace(/\\times/g, "×").replace(/\\div/g, "÷").replace(/\\rightarrow/g, "→").replace(/ - /g, " − ")
+        .replace(/\^(\d)/g, "<sup>$1</sup>").replace(/_(\d)/g, "<sub>$1</sub>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\$/g, "");
+}
+
 function initQuiz(key) {
-    const trick = DATABASE[key];
-    currentChallenge = trick.gen();
-
-    document.getElementById("quiz-title").innerText = trick.title;
-    document.getElementById("status-msg").innerText = "";
-
-    const exprDiv = document.getElementById("problem-expr");
-    katex.render(currentChallenge.exp + " = ?", exprDiv, { throwOnError: false });
-
-    const row = document.getElementById("inputs-container");
-    row.innerHTML = "";
-
-    const totalDigits = currentChallenge.ans.length;
-    for (let i = 0; i < totalDigits; i++) {
+    if (document.fullscreenElement) document.exitFullscreen();
+    pause();
+    currentKey = key; currentChallenge = DATABASE[key].gen();
+    $("quiz-title").innerText = titleOf(key);
+    $("status-msg").innerText = "";
+    $("problem-expr").innerHTML = mathText(currentChallenge.exp) + " = ?";
+    const row = $("inputs-container"); row.innerHTML = "";
+    for (let i = 0; i < currentChallenge.ans.length; i++) {
         const input = document.createElement("input");
-        input.type = "text";
-        input.maxLength = 1;
-        input.className = "digit-input";
-        input.dataset.index = i;
-
-        input.addEventListener("input", (e) => verifyDigit(e, input, i, currentChallenge.ans));
+        input.type = "text"; input.inputMode = "numeric"; input.autocomplete = "off"; input.maxLength = 1; input.className = "digit-input";
+        input.setAttribute("aria-label", T("Digit ", "Chiffre ") + (i + 1) + T(" of the answer", " de la réponse"));
+        input.addEventListener("input", () => verifyDigit(input, i, currentChallenge.ans));
         row.appendChild(input);
     }
-
     changeView("quiz");
     setTimeout(() => row.children[0]?.focus(), 150);
 }
 
-function verifyDigit(e, element, index, fullSolution) {
+function verifyDigit(element, index, fullSolution) {
     const inputChar = element.value.trim();
     if (!inputChar) return;
-
     if (inputChar === fullSolution[index]) {
-        element.classList.remove("wrong");
-        element.classList.add("correct");
-        element.disabled = true;
-
-        const nextInput = element.nextElementSibling;
-        if (nextInput) {
-            nextInput.focus();
-        } else {
-            document.getElementById("status-msg").innerText = "🎉 Brilliant! Correct Answer.";
-        }
+        element.classList.remove("wrong"); element.classList.add("correct"); element.disabled = true;
+        const left = [...$("inputs-container").children].find(el => !el.disabled);
+        if (left) left.focus();
+        else { $("status-msg").innerText = T("🎉 Brilliant! Correct Answer.", "🎉 Bravo ! Bonne réponse."); $("next-q").focus(); }
     } else {
-        element.classList.add("wrong");
-        element.value = "";
-        triggerHintOverlay(currentChallenge.hint);
+        element.classList.add("wrong"); element.value = "";
+        $("hint-message").innerHTML = mathText(LANG === "fr" ? HINTS_FR[currentKey](currentChallenge.p) : currentChallenge.hint);
+        $("hint-modal").classList.add("show");
+        setTimeout(() => $("hint-close").focus(), 60);
     }
-}
-
-function triggerHintOverlay(hintMarkup) {
-    const box = document.getElementById("hint-message");
-    box.innerHTML = hintMarkup;
-
-    // Parse any math equations present inside the hint message string
-    const regex = /\$([^\$]+)\$/g;
-    box.innerHTML = box.innerHTML.replace(regex, (match, expression) => {
-        try { return katex.renderToString(expression, { displayMode: false }); }
-        catch (err) { return expression; }
-    });
-
-    document.getElementById("hint-modal").classList.add("show");
 }
 
 function dismissHint() {
-    document.getElementById("hint-modal").classList.remove("show");
-    const fields = document.getElementById("inputs-container").children;
-    for (let el of fields) {
-        if (!el.disabled) {
-            el.focus();
-            break;
-        }
-    }
+    $("hint-modal").classList.remove("show");
+    [...$("inputs-container").children].find(el => !el.disabled)?.focus();
 }
+
+// Animate the very question the student is trying to solve
+function watchCurrent() { $("hint-modal").classList.remove("show"); openTutorial(currentKey, currentChallenge); }
 
 function changeView(id) {
     document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-    document.getElementById(id).classList.add("active");
+    $(id).classList.add("active"); scrollTo(0, 0);
 }
-
-function goToDashboard() { changeView("dashboard"); }
+function goToDashboard() { if (document.fullscreenElement) document.exitFullscreen(); pause(); changeView("dashboard"); }
 </script>
 </body>
 </html>

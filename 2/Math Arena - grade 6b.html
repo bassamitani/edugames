@@ -127,6 +127,9 @@ h1, h2, h3 { text-align: center; color: #fff; }
 .mcq-choice-btn.ans-pending { border-color: #3b82f6; background: #dbeafe; }
 .btn:disabled { opacity: 0.55; cursor: default; }
 .online-msg { color: #fbbf24; font-weight: bold; text-align: center; min-height: 22px; margin-top: 12px; }
+.school-in { text-transform: uppercase; }
+.school-in::placeholder { text-transform: none; }
+.rep-school { display: block; font-size: 13px; font-weight: 600; color: #94a3b8; }
 .or-line { color: #94a3b8; text-align: center; font-weight: bold; margin: 18px 0; }
 #online-code { text-transform: uppercase; letter-spacing: 6px; text-align: center; font-size: 24px; font-weight: 800; }
 #lobby-code { font-size: clamp(44px, 12vw, 72px); font-weight: 900; letter-spacing: 8px; padding-left: 8px; color: #f59e0b; text-align: center; line-height: 1.2; }
@@ -209,10 +212,14 @@ h1, h2, h3 { text-align: center; color: #fff; }
     <div>
      <label class="field-label">Left Side Name:</label>
      <input type="text" id="t1-name-input" value="Lions" class="team-input-box" maxlength="20">
+     <label class="field-label" for="t1-school" style="margin-top:12px;">School Name:</label>
+     <input type="text" id="t1-school" class="team-input-box school-in" list="school-list" maxlength="15" placeholder="OBK, ABAT, KBWH, LKK…" autocomplete="off">
     </div>
     <div>
      <label class="field-label">Right Side Name:</label>
      <input type="text" id="t2-name-input" value="Eagles" class="team-input-box" maxlength="20">
+     <label class="field-label" for="t2-school" style="margin-top:12px;">School Name:</label>
+     <input type="text" id="t2-school" class="team-input-box school-in" list="school-list" maxlength="15" placeholder="OBK, ABAT, KBWH, LKK…" autocomplete="off">
     </div>
    </div>
    <div class="settings-row">
@@ -247,8 +254,10 @@ h1, h2, h3 { text-align: center; color: #fff; }
  <div class="center-block">
   <div class="card" style="max-width:460px;">
    <h2 id="online-title" style="margin-bottom:20px;">Play Online</h2>
-   <label class="field-label" for="online-name">Your nickname:</label>
-   <input type="text" id="online-name" class="team-input-box" maxlength="20" placeholder="Nickname" autocomplete="off">
+   <label class="field-label" for="online-name">Your name:</label>
+   <input type="text" id="online-name" class="team-input-box" maxlength="20" placeholder="Name" autocomplete="off">
+   <label class="field-label" for="online-school" style="margin-top:12px;">School Name:</label>
+   <input type="text" id="online-school" class="team-input-box school-in" list="school-list" maxlength="15" placeholder="OBK, ABAT, KBWH, LKK…" autocomplete="off">
    <div id="online-create-block">
     <button class="btn btn-blue" style="width:100%; margin-top:20px; padding:16px;" onclick="onlineCreate()">Create a Match and Invite</button>
     <p class="or-line">or join a match</p>
@@ -283,6 +292,8 @@ h1, h2, h3 { text-align: center; color: #fff; }
 </div>
 <div id="count-overlay" class="full-overlay hidden"><div id="count-names"></div><div id="count-num"></div></div>
 <div id="net-overlay" class="full-overlay hidden" role="status"><div id="net-title"></div><div id="net-sub"></div></div>
+
+<datalist id="school-list"><option value="OBK"><option value="ABAT"><option value="KBWH"><option value="LKK"></datalist>
 
 <!-- FILTER MODAL -->
 <div id="q-modal">
@@ -379,6 +390,7 @@ h1, h2, h3 { text-align: center; color: #fff; }
  <div class="center-block">
   <div class="card" style="max-width:560px; padding:32px; text-align:center; color:#fff; box-shadow:0 10px 25px -5px rgba(0,0,0,0.3);">
    <h2 style="margin-bottom:8px; letter-spacing:0.5px; text-transform:uppercase; color:#94a3b8; font-size:16px;">Round Concluded</h2>
+   <p id="rep-meta" style="color:#38bdf8; font-weight:bold; margin-bottom:10px;"></p>
    <h1 id="win-announcement" style="font-size:30px; margin-bottom:6px; color:#f59e0b; font-weight:800; line-height:1.2;">-</h1>
    <p id="win-reason" style="color:#94a3b8; font-weight:bold; margin-bottom:12px;">-</p>
    <div class="ko-row"><span class="ko-chip" id="ko-chip-1" style="background:#3b82f6;">-</span><span class="ko-chip" id="ko-chip-2" style="background:#ef4444;">-</span></div>
@@ -387,6 +399,7 @@ h1, h2, h3 { text-align: center; color: #fff; }
     <div class="result-row"><span class="who" id="res-line-2">-</span><span class="pts" id="res-pts-2" style="color:#f87171;">-</span></div>
     <div class="result-row"><span class="who" style="color:#94a3b8;">Round Duration:</span><span class="pts" id="final-stats-duration" style="color:#38bdf8;">00:00</span></div>
    </div>
+   <p id="save-note" role="status" style="color:#94a3b8; font-size:14px; margin:-12px 0 16px;"></p>
    <div style="display:flex; flex-direction:column; gap:12px;">
     <button id="again-btn" class="btn btn-blue" style="width:100%; padding:15px; font-size:18px;" onclick="startMatch()">🔄 Start Another Match</button>
     <div id="rematch-box" class="hidden"><button id="rematch-btn" class="btn btn-blue" style="width:100%; padding:15px; font-size:18px;" onclick="requestRematch()">🔄 Rematch</button><p id="rematch-note" class="online-msg" role="status"></p></div>
@@ -538,6 +551,7 @@ function startMatch() {
  readSettings();
  config.p1Name = document.getElementById('t1-name-input').value.trim() || 'Lions';
  config.p2Name = document.getElementById('t2-name-input').value.trim() || 'Eagles';
+ config.s1 = cleanSchool(document.getElementById('t1-school').value); config.s2 = cleanSchool(document.getElementById('t2-school').value);
  beginRound();
 }
 function readSettings() {
@@ -560,8 +574,8 @@ function beginRound() {
  clearPendingTimers();
  stopApplause();
  setOnlineLayout();
- document.getElementById('dash-p1-title').innerText = config.p1Name;
- document.getElementById('dash-p2-title').innerText = config.p2Name;
+ document.getElementById('dash-p1-title').innerText = withSchool(1);
+ document.getElementById('dash-p2-title').innerText = withSchool(2);
  document.getElementById('center-p1-label').innerText = config.p1Name;
  document.getElementById('center-p2-label').innerText = config.p2Name;
 
@@ -968,14 +982,15 @@ function endRound(reason) {
  document.getElementById('ko-chip-1').innerText = `🥊 ${names[1]}: ${koCountText(game.kos[1])}`;
  document.getElementById('ko-chip-2').innerText = `🥊 ${names[2]}: ${koCountText(game.kos[2])}`;
  const first = winner || 1, second = 3 - first;
- document.getElementById('res-line-1').innerText = `${names[first]} earned`;
+ reportPlayer('res-line-1', first);
  document.getElementById('res-pts-1').innerText = `${ptsLabel(game.scores[first])} in this round`;
- document.getElementById('res-line-2').innerText = `${names[second]} earned`;
+ reportPlayer('res-line-2', second);
  document.getElementById('res-pts-2').innerText = `${ptsLabel(game.scores[second])} in this round`;
  document.getElementById('res-pts-1').style.color = winner ? '#10b981' : '#fbbf24';
  document.getElementById('res-pts-2').style.color = winner ? '#f87171' : '#fbbf24';
  document.getElementById('final-stats-duration').innerText = formatTime(Math.round(reason ? game.time : config.roundSeconds));
 
+ saveResult(reason);
  if (net.on) onlineRoundEnded();
  game.endTimer = setTimeout(showSummary, winner ? 15000 : 5000);
 }
@@ -1045,7 +1060,7 @@ const GAME_TAG = '6-';         // keeps matches of different grades apart
 
 let net = newNet();
 function newNet() {
- return { on: false, role: null, me: 0, code: '', ref: null, phase: 'idle', connected: false, peerOn: false, peerSeen: 0, peerName: '',
+ return { on: false, role: null, me: 0, code: '', mid: '', ref: null, phase: 'idle', connected: false, peerOn: false, peerSeen: 0, peerName: '',
           evs: [], evId: 0, lastEv: 0, qid: 0, round: 0, re: { 1: false, 2: false }, dropSince: 0, hostPaused: false, subs: [], pubTimer: null, beat: null, hb: 0, countTimer: null, synced: false };
 }
 let fbDb = null, onlineSetup = false;
@@ -1085,6 +1100,7 @@ function openOnline(code) {
  onlineSetup = false;
  $id('online-msg').innerText = '';
  $id('online-name').value = store('ma-name') || $id('online-name').value;
+ $id('online-school').value = store('ma-school') || $id('online-school').value;
  if (code) $id('online-code').value = code;
  $id('online-create-block').classList.toggle('hidden', !!code);
  $id('online-title').innerText = code ? 'You are invited to a match!' : 'Play Online';
@@ -1092,7 +1108,12 @@ function openOnline(code) {
  $id(code ? 'online-name' : 'online-code').blur();
 }
 function onlineName(d) { const n = cleanName($id('online-name').value, d); store('ma-name', cleanName($id('online-name').value, '')); return n; }
-function onlineCreate() { onlineName('Player 1'); openSettings(true); }
+function onlineSchool(msgId) {
+ const v = cleanSchool($id('online-school').value); $id('online-school').value = v;
+ if (!v) { $id(msgId).innerText = 'Type your school name first.'; $id('online-school').focus(); return ''; }
+ store('ma-school', v); return v;
+}
+function onlineCreate() { if (!onlineSchool('online-msg')) return; onlineName('Player 1'); openSettings(true); }
 function onlineBusy(b) { document.querySelectorAll('#online-screen button, #settings-start').forEach(x => x.disabled = b); }
 
 // --- HOST: CREATE THE ROOM ---
@@ -1101,7 +1122,8 @@ async function hostCreate() {
  try {
   const db = await getDb();
   readSettings();
-  net = newNet(); net.role = 'host'; net.me = 1;
+  net = newNet(); net.role = 'host'; net.me = 1; net.mid = randomCode(10);
+  config.s1 = onlineSchool('settings-msg'); config.s2 = '';
   const name = onlineName('Player 1');
   for (let i = 0; i < 5; i++) {
    const code = randomCode(5), ref = db.ref('rooms/' + code);
@@ -1149,6 +1171,7 @@ async function onlineJoin() {
  const code = $id('online-code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
  $id('online-code').value = code;
  if (code.length !== 5) { msg.innerText = 'Type the 5-character match code.'; return; }
+ const school = onlineSchool('online-msg'); if (!school) return;
  msg.innerText = 'Joining…'; onlineBusy(true);
  try {
   const db = await getDb();
@@ -1164,7 +1187,8 @@ async function onlineJoin() {
   const res = await withTimeout(ref.child('guest').transaction(g => (g && String(g.id).startsWith(GAME_TAG) && g.id !== id) ? undefined : { id, name, on: true, hb: 0 }, undefined, false), 12000);
   if (!res.committed) throw new Error('This match already has two players.');
   net.ref = ref; net.on = true; net.phase = 'lobby'; net.peerName = cleanName(room.host.name, 'Player 1'); net.peerSeen = now();
-  config.p1Name = net.peerName; config.p2Name = name;
+  config.p1Name = net.peerName; config.p2Name = name; config.s1 = ''; config.s2 = school;
+  ref.child('msg').push(JSON.stringify({ s: school })).catch(() => {});
   $id('lobby-code').innerText = code; $id('lobby-host-tools').classList.add('hidden');
   $id('lobby-link-note').innerText = `You are playing against ${net.peerName}.`;
   lobbyStatus(`Waiting for ${net.peerName} to start…`);
@@ -1250,6 +1274,7 @@ function onGuestMsg(s) {
  s.ref.remove().catch(() => {});
  if (!m || typeof m !== 'object') return;
  net.peerSeen = now(); net.peerOn = true;
+ if (typeof m.s === 'string') { config.s2 = cleanSchool(m.s); $id('count-names').innerText = `${withSchool(1)}  vs  ${withSchool(2)}`; $id('dash-p2-title').innerText = withSchool(2); netPublish(); return; }
  if (m.re && net.phase === 'over') { net.re[2] = true; rematchCheck(); return; }
  if (m.q !== net.qid || net.phase !== 'play' || typeof m.v !== 'string') return;
  hostAnswer(2, m.v.slice(0, 30), Math.max(0, Number(m.a) || 0));
@@ -1275,7 +1300,7 @@ function netPublish() {
  if (!net.on || net.role !== 'host' || net.pubTimer) return;
  net.pubTimer = setTimeout(() => {
   net.pubTimer = null; if (!net.on) return;
-  const st = { ph: net.phase, g: GAME_TAG, r: net.round, ev: net.evs, re: net.re };
+  const st = { ph: net.phase, g: GAME_TAG, r: net.round, ev: net.evs, re: net.re, mid: net.mid, sch: [config.s1 || '', config.s2 || ''] };
   if (net.phase === 'play' || net.phase === 'over') Object.assign(st, {
    q: game.q, mod: game.modifier, sc: [game.scores[1], game.scores[2]], ko: [game.kos[1], game.kos[2]], t: Math.round(game.time * 100) / 100, rs: config.roundSeconds,
    ot: game.overtime, inp: config.input, np: !!game.netPaused && net.connected, n: [config.p1Name, config.p2Name] });
@@ -1291,7 +1316,7 @@ function runCountdown(done) {
  clearInterval(net.countTimer);
  let n = 3;
  const o = $id('count-overlay'); o.classList.remove('hidden');
- $id('count-names').innerText = `${config.p1Name}  vs  ${config.p2Name}`; $id('count-num').innerText = n;
+ $id('count-names').innerText = `${withSchool(1)}  vs  ${withSchool(2)}`; $id('count-num').innerText = n;
  net.countTimer = setInterval(() => {
   n--;
   if (n > 0) { $id('count-num').innerText = n; return; }
@@ -1307,6 +1332,8 @@ function onState(s) {
  let st; try { st = JSON.parse(s.val()); } catch (e) { return; }
  net.peerSeen = now();
  net.re = st.re || net.re;
+ if (st.mid) net.mid = String(st.mid).replace(/[^A-Z0-9]/g, '').slice(0, 10);
+ if (Array.isArray(st.sch)) config.s1 = cleanSchool(st.sch[0]);
  if (st.ph === 'count') {
   if (net.phase !== 'count' || net.round !== st.r) { net.phase = 'count'; net.round = st.r; net.lastEv = 0; net.synced = false; clearPendingTimers(); net.ref.onDisconnect().cancel(); armPresence(); runCountdown(null); }
   return;
@@ -1376,6 +1403,40 @@ function onlineRoundEnded() { // called from endRound
  $id('rematch-btn').disabled = false; $id('rematch-btn').classList.remove('hidden'); $id('rematch-note').innerText = '';
  net.ref.onDisconnect().remove(); // the room disappears when a player closes the page
  netPublish();
+}
+
+// --- SCHOOLS, REPORT AND SAVED RESULTS ---
+function cleanSchool(s) { return String(s || '').replace(/\s+/g, ' ').trim().toUpperCase().slice(0, 15); }
+function withSchool(p) { const s = config['s' + p]; return config[`p${p}Name`] + (s ? ` (${s})` : ''); }
+function reportPlayer(id, p) {
+ const el = $id(id), s = config['s' + p];
+ el.innerText = `${config[`p${p}Name`]} earned`;
+ const sub = document.createElement('span'); sub.className = 'rep-school';
+ sub.innerText = `${s ? s + ' · ' : ''}Grade ${config.level}`;
+ el.appendChild(sub);
+}
+// One line per match is kept in the database under "results". Only the teacher can read it.
+async function saveResult(reason) {
+ const note = $id('save-note'); note.innerText = '';
+ $id('rep-meta').innerText = `Grade ${config.level} · ${new Date().toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+ const online = !!net.role;
+ if (online && net.role === 'guest' && !reason) return;            // the host saves a normal ending
+ if (!game.scores[1] && !game.scores[2] && reason) return;         // stopped before anything happened
+ if (!online && !config.s1 && !config.s2) { note.innerText = 'Not saved: type a school name in the setup to save results.'; return; }
+ const res = { g: config.level, m: online ? 'online' : 'local', n1: config.p1Name, n2: config.p2Name, s1: config.s1 || '-', s2: config.s2 || '-',
+  p1: game.scores[1], p2: game.scores[2], k1: game.kos[1], k2: game.kos[2], d: Math.round(reason ? game.time : config.roundSeconds), e: !!reason };
+ const key = online ? `${net.mid || randomCode(10)}-${net.round}` : `L${randomCode(10)}-1`;
+ note.innerText = 'Saving the result…';
+ try {
+  const db = await getDb();
+  res.t = firebase.database.ServerValue.TIMESTAMP;
+  await withTimeout(db.ref('results/' + key).set(res), 12000);
+  note.innerText = '✓ Result saved for the teacher';
+ } catch (e) {
+  const denied = /permission/i.test((e && e.message) || '');
+  if (denied && online && reason) note.innerText = ''; // most likely the other player already saved this match
+  else note.innerText = denied ? 'The result was not saved: the new database rules are not published yet.' : 'The result is not saved yet: no connection. Keep this page open and reconnect.';
+ }
 }
 
 // --- LAYOUT ---
